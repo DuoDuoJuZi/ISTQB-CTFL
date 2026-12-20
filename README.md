@@ -1,7 +1,8 @@
 # ISTQB CTFL 练习室
 
-[在线答题](https://ctfl.duoduojuzi.com/)
+[在线答题](https://ctfl.duoduojuzi.com/) · 共 346 题，支持混合组卷、题目和选项乱序、闭卷练习、逐题解析与错题重练。答题进度和最近 30 次交卷记录保存在当前浏览器中。
 
-收录 CTFL 4.0.1 中文模拟卷 A、B、C、D 和 A 卷附加题，共 186 题。支持整卷练习、混合组卷、逐题解析和错题重练，进度保存在当前浏览器中。
+- A–D 卷共 186 题，含 A 卷附加题。试题、答案及解析来自 [CSTQB® 基础级下载页](https://www.tsting.cn/download/istqb/fl/foundation-level) 的中文模拟卷。
+- E–H 卷为原创练习，每卷 40 题，依据 CTFL v4.0.1 中文大纲（CN2.1）编写，非官方试题。
 
-题目、答案及解析来自 [CSTQB® 基础级认证测试工程师下载页](https://www.tsting.cn/download/istqb/fl/foundation-level) 的中文版模拟卷及参考答案。
+网页采用原生 JavaScript 模块，无需构建，可直接部署到 GitHub Pages。
