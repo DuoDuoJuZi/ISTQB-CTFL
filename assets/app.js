@@ -5,8 +5,10 @@ import {
   reference, at, quiz, complete, total, correct,
   numRight, regularRight, stamp, pageRef, db, mistakeCount,
   sampleMix, baseLetters, optionsFor, visibleLetter, visibleAnswer, persist,
-  recordJudgement, canStore
-} from './engine.js';
+  recordJudgement, canStore, isStudy, studyIDs
+} from './engine.js?v=6';
+import { chapters } from '../data/syllabus.js';
+import { dashboard, studyDialog, studySpec } from './study.js';
 
 const $=s=>document.querySelector(s);
 const app=$('#app'),nav=$('#nav'),pop=$('#pop');
@@ -47,9 +49,20 @@ function rememberPaper(p){
  family=isOriginal(p)?1:0;
  lastPaper[family]=p;
 }
-const recent=Object.values(db.drafts).filter(d=>!d.notebook).sort((a,b)=>b.changed-a.changed)[0];
+const draftsByDate=()=>Object.values(db.drafts).sort((a,b)=>b.changed-a.changed);
+const recent=draftsByDate().find(d=>!d.notebook&&!isStudy(d));
+const recentStudy=draftsByDate().find(isStudy);
+let studySource=recentStudy?.source||'all', studyScope='', studyPrefs=null, pendingStudy=null;
+const openedChapters=new Set();
 function restoreSetup(o){
  if(o.notebook)return;
+ if(isStudy(o)){
+  studySource=o.source;
+  studyScope=o.scope;
+  studyPrefs={instant:o.instant,shuffle:!!o.shuffle,mixOpts:!!o.mixOpts};
+  if(o.scope.includes('.'))openedChapters.add(o.scope[0]);
+  return;
+ }
  rememberPaper(o.paper);
  if(isMix(o)&&o.sources.every(isOriginal))family=1;
  if(isMix(o)&&o.sources.every(p=>!isOriginal(p)))family=0;
@@ -127,7 +140,7 @@ function menu(){
   if(state==='result'||(state==='exam'&&run.notebook)){
    content+=state==='exam'?btn('book',icon('notebook')+'返回错题本','nav-btn'):bookLink();
   }
-  content+=btn('home',icon('home')+'返回选卷','nav-btn');
+  content+=btn('home',icon('home')+(run&&isStudy(run)&&state!=='book'?'返回大纲':'返回选卷'),'nav-btn');
  }
  nav.innerHTML=content+topTools();
 }
@@ -238,7 +251,12 @@ function resultBook(){
 function exitPractice(toBook){
  const here=state==='exam'&&run.notebook;
  if(here&&run.instant&&total(run)===size(run))archiveRun();
- if(toBook)bookView(!here);else home();
+ if(toBook)bookView(!here);
+ else if(run&&isStudy(run)&&state!=='book'){
+  restoreSetup(run);
+  home(true);
+  focusStudy(runScopeTarget(studyScope));
+ }else home();
 }
 
 function showDialog(title,html,cl=''){
@@ -253,6 +271,9 @@ function help(){
  showDialog('答题说明',`
  <h3>选择试卷</h3><p>A 卷可选 40 道正题、正题加 26 道附加题，或仅做附加题。B–D 卷各有 40 道正题。原创卷 E–H 每卷 40 题，含 38 道单选和 2 道双选。</p>
  <h3>混合卷</h3><p>默认从八套卷中抽取 40 题，包括 A 卷附加题。可指定来源和总题数，按所选卷尽量均分，不重复抽题。只选一套也能组卷。开启附加题时，分给 A 卷的名额会包含附加题。混合卷每题 1 分，合并计分。</p>
+ <h3>章节练习与大纲</h3><p>点击“章节练习”，切换全部、官方卷或原创卷，可按章答题。点击章节名展开知识点，再点知识点可看题、单练或整组练习。官方卷包括 A 卷附加题。未完成的练习可从练习记录继续。</p>
+ <h3>章节正确率</h3><p>按当前题源中答对次数除以已判分次数计算，整卷、混合卷、章节和错题重练都计入。逐题模式在选满后统计，闭卷只在交卷后统计。灰色表示未练，绿色表示练过且未答错，红色表示曾经答错。移出错题本不会清除历史。</p>
+ <p>首次使用时，从本浏览器保留的交卷记录、已判分的练习进度和错题本恢复统计。更早且已无记录的作答无法还原。之后累计统计独立于最近 30 次交卷记录。</p>
  <h3>题目和选项顺序</h3><p>两个乱序开关可以单独使用。答题中途退出后，继续练习会保留题目和选项的顺序。若开启选项乱序，解析会按屏幕上的选项顺序排列，文中的选项字母也会同步更新。</p>
  <h3>错题本</h3><p>逐题公布时，错题立即收录。关闭后，交卷时按最终答案收录。重复答错只累计次数。可按试卷筛选、跨卷勾选或单独练习一道题。答对后可在解析、成绩单或错题本中移除，之后再答错会重新收录。</p>
  <h3>单选与多选</h3><p>单选题选 1 项，多选题选 2 项。多选题须全部选对才能得分。多选题若要改选，请先点已选项取消选择。</p>
@@ -281,14 +302,53 @@ function mixedIcon(){
 function home(keepPosition=false){
  state='home';run=null;menu();document.title='CTFL 练习室 · 选择试卷';
  app.innerHTML=`<section class="hero"><div><h1>选择试卷</h1><p>ISTQB® 认证测试工程师基础级 · 4.0.1 版</p></div>${$('#art').innerHTML}</section>
- <div class="families" role="group" aria-label="试卷类型">${['模拟卷','原创卷'].map((name,i)=>
+ <div class="studyToolbar"><div class="families" role="group" aria-label="试卷类型">${['模拟卷','原创卷'].map((name,i)=>
   btn('family',name+' <small>'+families[i][0]+'–'+families[i].at(-1)+'</small>','','data-i="'+i+'" aria-pressed="'+(family===i)+'"')
  ).join('')}</div>
+ ${btn('studyJump',icon('book')+'章节练习<span aria-hidden="true">↓</span>','studyJump','aria-controls="study"')}</div>
  <section class="papers" role="radiogroup" aria-label="试卷">${[...families[family],'M'].map(p=>`
  <label class="paper ${setup.paper===p?'selected':''}${p==='M'?' mixed':''}"><input name="paper" type="radio" value="${p}" ${setup.paper===p?'checked':''} aria-label="${p==='M'?'混合卷':paperTitle(p)}"><span class="disc">${icon('check')}</span>${p==='M'?mixedIcon():paperIcon(p)}
  <span class="paper-name">${p==='M'?'混合卷':paperTitle(p)}</span><span class="paper-count">${p==='M'?'自选试卷与题量':p==='A'?'40 题 + 26 道附加题':'40 道正题'}</span></label>`).join('')}</section>
- <h2 class="title">答题设置</h2><div id="settings"></div>`;
+ <h2 class="title">答题设置</h2><div id="settings"></div>
+ <section id="study" aria-labelledby="studyHeading">${dashboard(studySource,openedChapters)}</section>`;
  updateSettings();if(!keepPosition)topPage();
+}
+function focusStudy(selector='#studyHeading'){
+ const target=$(selector)||$('#studyHeading');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:selector==='#studyHeading'?'start':'center'});
+}
+function runScopeTarget(scope){
+ return scope.includes('.')?'[data-do="studyTopic"].topicLink[data-id="'+scope+'"]':
+  '[data-do="studyExpand"][data-id="'+scope+'"]';
+}
+function refreshStudy(){
+ $('#study').innerHTML=dashboard(studySource,openedChapters);
+}
+function studyPicker(scope){
+ studyScope=scope;
+ const s=setting();
+ studyPrefs??={instant:s.instant,shuffle:s.shuffle,mixOpts:s.mixOpts};
+ const details=studyDialog(scope,studySource,studyPrefs,q=>displayParts(q,'stem',null));
+ showDialog(details.title,details.html,'studyDialog');
+ $('.studyDialog .dbody').scrollTop=0;
+}
+function requestStudy(spec){
+ const ids=studyIDs(spec);
+ if(!ids.length)return;
+ pendingStudy={spec,ids};
+ const previous=db.drafts[keyOf(spec)];
+ if(previous){
+  confirmBox('重新开始这组练习？','当前进度已答 '+total(previous)+' / '+size(previous)+' 题。重新开始将替换这组进度，已判分的统计和错题会保留。','newStudy','重新开始');
+ }else launchStudy();
+}
+function launchStudy(){
+ if(!pendingStudy)return;
+ const {spec,ids}=pendingStudy;
+ pop.close();
+ pendingStudy=null;
+ restoreSetup(spec);
+ startRun(spec,ids);
 }
 function scopePicker(){
  return `<div class="scopeRow"><b>A 卷范围</b><div class="scope" role="radiogroup" aria-label="A 卷范围">${[['main','仅正题',40],['both','正题 + 附加题',66],['only','仅附加题',26]].map(([val,txt,n])=>`<label><input type="radio" name="scope" value="${val}" ${aScope===val?'checked':''}><span>${txt}<small>${n} 题</small></span></label>`).join('')}</div></div>`;
@@ -397,6 +457,7 @@ function displayParts(q,part,i=run.pos){
    let tag=k?'td':'th';
    return '<tr>'+row.map(cell=>'<'+tag+'>'+esc(cell)+'</'+tag+'>').join('')+'</tr>'
   }).join('')+'</tbody></table></div>';
+  if(v.img && i===null)return '<img class="studyImage" alt="'+esc(v.alt)+'" src="'+v.img+'">';
   if(v.img)return btn('zoom','<img alt="'+esc(v.alt)+'" style="width:'+v.w+'px" src="'+v.img+'"><span>'+icon('zoom')+'点击放大</span>','diagram','data-part="'+part+'" data-i="'+q[part].indexOf(v)+'"');
   if(v.formula)return '<div class="formula">'+esc(v.formula)+'</div>';
   if(part==='exp')return paragraph(v);
@@ -450,6 +511,7 @@ function peekAnswer(){
 }
 function scoreParts(o){
  const n=size(o),r=numRight(o),main=regularRight(o);
+ if(isStudy(o))return [(o.scope.includes('.')?'知识点':'章节')+'得分　'+r+' / '+n,summaryName(o)];
  if(o.notebook)return ['重练得分　'+r+' / '+n,''];
  if(isMix(o)){
   const breakdown=o.sources.map(p=>{
@@ -598,7 +660,7 @@ function results(reset=false,stay=false){
 }
 function detail(i){reviewIds=matching();if(!reviewIds.includes(i))return;state='review';go(i)}
 function records(){
- const drafts=Object.values(db.drafts).sort((a,b)=>b.changed-a.changed);
+ const drafts=draftsByDate();
  const history=db.records;
  const stampDate=t=>new Date(t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
  const unfinished=drafts.map(o=>btn('load','<span><b>'+stamp(o)+'</b><small>已答 '+total(o)+' / '+size(o)+' 题　'+stampDate(o.changed)+'</small></span><span class="quiet">继续答题</span>','histitem','data-id="'+keyOf(o)+'"')).join('');
@@ -629,6 +691,10 @@ document.addEventListener('change',e=>{
   return;
  }
  if(state!=='home')return;
+ if(t.name==='studyPref'){
+  if(studyPrefs&&['instant','shuffle','mixOpts'].includes(t.value))studyPrefs[t.value]=t.checked;
+  return;
+ }
  if(t.name==='paper'){setup.paper=t.value;rememberPaper(t.value)}
  else if(t.name==='scope')aScope=t.value;
  else if(t.name==='source'){
@@ -652,6 +718,40 @@ document.addEventListener('click',e=>{
   case 'help':help();break;
   case 'theme':dark=!dark;paintTheme(true);menu();$('[data-do="theme"]')?.focus({preventScroll:true});break;
   case 'peek':peekAnswer();break;
+  case 'studyJump':focusStudy();break;
+  case 'studyExpand':{
+   const open=!openedChapters.has(id);
+   if(open)openedChapters.add(id);else openedChapters.delete(id);
+   b.setAttribute('aria-expanded',String(open));
+   $('#branch-'+id).hidden=!open;
+   $('.studyExpandAll').textContent=openedChapters.size===chapters.length?'全部收起':'全部展开';
+   break;
+  }
+  case 'studyAll':
+   if(openedChapters.size===chapters.length)openedChapters.clear();
+   else chapters.forEach(c=>openedChapters.add(c.id));
+   refreshStudy();$('.studyExpandAll').focus({preventScroll:true});break;
+  case 'studySource':{
+   if(id===studySource)break;
+   studySource=id;
+   refreshStudy();
+   if(pop.open)studyPicker(studyScope);
+   $((pop.open?'#pop':'#study')+' [data-do="studySource"][aria-pressed="true"]').focus({preventScroll:true});
+   break;
+  }
+  case 'studyTopic':
+  case 'studyChapter':studyPicker(id);break;
+  case 'studySingle':
+  case 'studyStart':{
+   const spec={...studySpec(studyScope,studySource),...studyPrefs};
+   if(act==='studySingle'){
+    spec.single=id;
+    const d=db.drafts[keyOf(spec)];
+    if(d){pop.close();resume(d);break}
+   }
+   requestStudy(spec);break;
+  }
+  case 'newStudy':launchStudy();break;
   case 'family':
    if(family===i&&setup.paper!=='M')break;
    family=i;setup.paper=lastPaper[i];home(true);
@@ -681,7 +781,12 @@ document.addEventListener('click',e=>{
   case 'load':pop.close();resume(db.drafts[id]);break;
   case 'past':pop.close();run={...db.records[i]};results(true);break;
   case 'retry':
-   if(run.notebook){
+   if(isStudy(run)){
+    restoreSetup(run);
+    const spec={...studySpec(run.scope,run.source),...studyPrefs};
+    if(run.single)spec.single=run.single;
+    requestStudy(spec);
+   }else if(run.notebook){
     bookPrefs={instant:run.instant,shuffle:run.shuffle,mixOpts:!!run.mixOpts};
     requestPractice(run.order);
    }else{restoreSetup(run);startConfirm()}

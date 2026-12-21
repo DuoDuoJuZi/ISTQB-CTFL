@@ -1,3 +1,4 @@
+import { chapters, topicNames, sourceNames } from '../data/syllabus.js';
 import official from '../data/official.js';
 import E from '../data/E.js';
 import F from '../data/F.js';
@@ -19,6 +20,35 @@ for(const [paper,items] of Object.entries(bank))items.forEach((q,i)=>{
  q.paper=paper;q.uid=paper+':'+q.id;q.extra=i>=40;
  byID.set(q.uid,q);
 });
+const isStudy = o => o.paper === 'L' && !o.notebook;
+const studyPools = new Map();
+for (const {uid, lo, paper} of byID.values()) {
+ const topic = lo.slice(3);
+ for (const scope of [topic.split('.')[0], topic]) {
+  if (!studyPools.has(scope)) studyPools.set(scope, {all:[], official:[], original:[]});
+  const pool = studyPools.get(scope);
+  pool.all.push(uid);
+  pool[isOriginal(paper) ? 'original' : 'official'].push(uid);
+ }
+}
+function studyIDs(o) {
+ const pool = studyPools.get(o.scope);
+ if (!pool || !Object.hasOwn(sourceNames, o.source)) return [];
+ const ids = pool[o.source];
+ if (o.single !== undefined) return ids.includes(o.single) ? [o.single] : [];
+ return ids.slice();
+}
+function studyTitle(o) {
+ if (o.single) return reference(byID.get(o.single));
+ return topicNames.has(o.scope) ? '知识点 '+o.scope : '第 '+o.scope+' 章练习';
+}
+function studySummary(o) {
+ const ch = chapters.find(c => c.id === o.scope);
+ const name = ch ? '第 '+ch.id+' 章 · '+ch.name : o.scope+' '+topicNames.get(o.scope);
+ return name+' · '+(o.single ? studyTitle(o) : sourceNames[o.source]);
+}
+// One draft for each scope and source. Settings belong to the saved run.
+const studyKey = o => ['L', o.scope, o.source, o.single || '*'].join('-');
 function shuffled(ids,enabled){
  const out=ids.slice();
  if(enabled&&out.length>1){
@@ -33,12 +63,12 @@ function shuffled(ids,enabled){
 const isMix=o=>o.paper==='M'&&!o.notebook;
 const paperIDs=o=>bank[o.paper].slice(o.onlyExtra?40:0,o.extra||o.onlyExtra?66:40).map(q=>q.uid);
 const poolIDs=o=>o.sources.flatMap(p=>paperIDs({paper:p,extra:p==='A'&&o.extra}));
-const size=o=>o.order?.length??(isMix(o)?o.count:o.onlyExtra?26:o.extra?66:40);
-const keyOf=o=>o.notebook?'book':(isMix(o)?'M'+o.sources.join('')+'-'+o.count:o.paper)+(o.onlyExtra?'Y':o.extra?'X':'')+(o.instant?'I':'T')+(o.shuffle?'S':'')+(o.mixOpts?'O':'');
+const size=o=>o.order?.length??(isStudy(o)?studyIDs(o).length:isMix(o)?o.count:o.onlyExtra?26:o.extra?66:40);
+const keyOf=o=>isStudy(o)?studyKey(o):o.notebook?'book':(isMix(o)?'M'+o.sources.join('')+'-'+o.count:o.paper)+(o.onlyExtra?'Y':o.extra?'X':'')+(o.instant?'I':'T')+(o.shuffle?'S':'')+(o.mixOpts?'O':'');
 const mode=o=>o.instant?'逐题解析':'闭卷答题';
-const sessionName=o=>o.notebook?'错题重练':isMix(o)?'混合卷':o.onlyExtra?'A 卷附加题':paperTitle(o.paper);
-const summaryName=o=>o.notebook?'错题重练':isMix(o)?'混合卷 · '+o.sources.join(''):(o.onlyExtra?'A 卷附加题':o.paper+' 卷');
-const hasSource=o=>o.notebook||o.shuffle||isMix(o);
+const sessionName=o=>isStudy(o)?studyTitle(o):o.notebook?'错题重练':isMix(o)?'混合卷':o.onlyExtra?'A 卷附加题':paperTitle(o.paper);
+const summaryName=o=>isStudy(o)?studySummary(o):o.notebook?'错题重练':isMix(o)?'混合卷 · '+o.sources.join(''):(o.onlyExtra?'A 卷附加题':o.paper+' 卷');
+const hasSource=o=>isStudy(o)||o.notebook||o.shuffle||isMix(o);
 const reference=q=>q.paper+' 卷 · '+(q.extra?'附加题 '+q.id:'第 '+q.id+' 题');
 const at=(o,i)=>byID.get(o.order[i]);
 const quiz=o=>o.order.map(uid=>byID.get(uid));
@@ -52,7 +82,7 @@ const range=(a,b)=>a===b?a:a+'–'+b;
 const pageRef=(q,t)=>range(q[t+'p'],q[t+'e']);
 // Keep this key, session keys and stored source letters compatible with the single-file app.
 const storageKey='ctfl-cn-401-v1';
-let db={drafts:{},records:[],mistakes:{}},canStore=true;
+let db={drafts:{},records:[],mistakes:{},progress:{}},canStore=true;
 const mistakeCount=()=>Object.keys(db.mistakes).length;
 function sampleMix(o){
  const pools={};
@@ -84,7 +114,11 @@ const visibleLetter=(o,i,l)=>letters[optionsFor(o,i).indexOf(l)];
 const visibleAnswer=(o,i,original)=>[...original].map(l=>visibleLetter(o,i,l)).sort().join('');
 function usable(o){
  if(!o||!Array.isArray(o.picks)||!Array.isArray(o.flags)||typeof o.instant!=='boolean')return false;
- if(isMix(o)){
+ if(isStudy(o)){
+  if(typeof o.source!=='string'||typeof o.scope!=='string'||o.extra||o.onlyExtra)return false;
+  const allowed=new Set(studyIDs(o));
+  if(!Array.isArray(o.order)||!o.order.length||!o.order.every(id=>allowed.has(id)))return false;
+ }else if(isMix(o)){
   if(!Array.isArray(o.sources)||!o.sources.length||new Set(o.sources).size!==o.sources.length||!o.sources.every(p=>paperCodes.includes(p))||!Number.isInteger(o.count)||!Array.isArray(o.order)||o.order.length!==o.count)return false;
   const pool=new Set(poolIDs(o));if(!o.order.every(uid=>pool.has(uid)))return false;
  }else if(!o.notebook){
@@ -105,9 +139,54 @@ function usable(o){
 function persist(){
  try{localStorage.setItem(storageKey,JSON.stringify(db));canStore=true}catch(e){canStore=false}
 }
+// Progress counts graded attempts per stable question ID. Removing a
+// notebook entry or aging out of the 30-result history never removes them.
+function tally(uid, right) {
+ const item = db.progress[uid] ??= {right:0, wrong:0};
+ if (right) item.right++;
+ else item.wrong++;
+}
+function statsFor(ids) {
+ let right=0, wrong=0, seen=0;
+ for (const uid of ids) {
+  const item=db.progress[uid];
+  if (!item) continue;
+  right+=item.right;
+  wrong+=item.wrong;
+  if (item.right+item.wrong) seen++;
+ }
+ const attempts=right+wrong;
+ return {right, wrong, attempts, seen, rate:attempts ? Math.round(right*1000/attempts)/10 : null};
+}
+function restoreProgress(saved) {
+ if (saved && typeof saved==='object' && !Array.isArray(saved)) {
+  const valid=n=>Number.isSafeInteger(n) && n>=0;
+  for(const [uid,item] of Object.entries(saved)) {
+   if(byID.has(uid) && valid(item?.right) && valid(item?.wrong))
+    db.progress[uid]={right:item.right,wrong:item.wrong};
+  }
+  return;
+ }
+ // Old closed-book drafts were never graded. Revealing an answer does not count.
+ const graded=[...db.records, ...Object.values(db.drafts).filter(d=>d.instant)];
+ for (const o of graded) o.order.forEach((uid,i)=>{
+  if (complete(o,i)) tally(uid,correct(o,i));
+ });
+ // Mistakes may predate the available history, or overlap it. Only take
+ // the larger known count. A solved entry proves at least one correct retry.
+ for (const [uid,m] of Object.entries(db.mistakes)) {
+  const item=db.progress[uid] ??= {right:0,wrong:0};
+  item.wrong=Math.max(item.wrong,m.count);
+  if (m.solved) item.right=Math.max(item.right,1);
+ }
+}
 // Called once per locked answer or once per question at deferred submission.
 function recordJudgement(o,i,when=Date.now()){
  if(!complete(o,i))return;
+ tally(o.order[i],correct(o,i));
+ updateMistake(o,i,when);
+}
+function updateMistake(o,i,when){
  const uid=o.order[i],entry=db.mistakes[uid];
  if(correct(o,i)){
   if(entry)entry.solved=true;
@@ -129,9 +208,11 @@ try{
    // Import legacy records once, including already graded answers in paused sessions.
    const timeline=[...db.records,...Object.values(db.drafts).filter(d=>d.instant)];
    timeline.sort((a,b)=>(a.finished||a.changed||0)-(b.finished||b.changed||0));
-   for(const o of timeline)o.order.forEach((id,i)=>recordJudgement(o,i,o.finished||o.changed||0));
-   persist();
+   for(const o of timeline)o.order.forEach((id,i)=>{
+    if(complete(o,i))updateMistake(o,i,o.finished||o.changed||0);
+   });
   }
+  restoreProgress(stored.progress);
  }
 }catch(e){canStore=false}
 
@@ -142,5 +223,5 @@ export {
   reference, at, quiz, complete, total, correct,
   numRight, regularRight, stamp, pageRef, db, mistakeCount,
   sampleMix, baseLetters, optionsFor, visibleLetter, visibleAnswer, persist,
-  recordJudgement, canStore
+  recordJudgement, canStore, isStudy, studyIDs, statsFor
 };
