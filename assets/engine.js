@@ -47,7 +47,7 @@ function studySummary(o) {
  const name = ch ? '第 '+ch.id+' 章 · '+ch.name : o.scope+' '+topicNames.get(o.scope);
  return name+' · '+(o.single ? studyTitle(o) : sourceNames[o.source]);
 }
-// One draft for each scope and source. Settings belong to the saved run.
+// This groups similar attempts for the resume button, not for storing their progress.
 const studyKey = o => ['L', o.scope, o.source, o.single || '*'].join('-');
 function shuffled(ids,enabled){
  const out=ids.slice();
@@ -80,9 +80,7 @@ const regularRight=o=>o.order.reduce((n,uid,i)=>n+Number(!at(o,i).extra&&correct
 const stamp=o=>summaryName(o)+' · '+size(o)+' 题 · '+mode(o)+(o.shuffle?' · 题目乱序':'')+(o.mixOpts?' · 选项乱序':'');
 const range=(a,b)=>a===b?a:a+'–'+b;
 const pageRef=(q,t)=>range(q[t+'p'],q[t+'e']);
-// Keep this key, session keys and stored source letters compatible with the single-file app.
-const storageKey='ctfl-cn-401-v1';
-let db={drafts:{},records:[],mistakes:{},progress:{}},canStore=true;
+let db={drafts:Object.create(null),records:[],mistakes:{},progress:{}},canStore=true;
 const mistakeCount=()=>Object.keys(db.mistakes).length;
 function sampleMix(o){
  const pools={};
@@ -136,9 +134,6 @@ function usable(o){
  return posOK(o.pos)&&o.flags.every(posOK)&&o.picks.length===size(o)&&o.picks.every((s,i)=>typeof s==='string'&&/^[A-E]{0,2}$/.test(s)&&s.length<=at(o,i).key.length&&new Set(s).size===s.length&&Array.from(s).every(l=>letters.indexOf(l)<at(o,i).opts.length));
 }
 
-function persist(){
- try{localStorage.setItem(storageKey,JSON.stringify(db));canStore=true}catch(e){canStore=false}
-}
 // Progress counts graded attempts per stable question ID. Removing a
 // notebook entry or aging out of the 30-result history never removes them.
 function tally(uid, right) {
@@ -194,18 +189,39 @@ function updateMistake(o,i,when){
   db.mistakes[uid]={count:(entry?.count||0)+1,solved:false,last:when};
  }
 }
-try{
- const stored=JSON.parse(localStorage.getItem(storageKey)||'null');
+// The legacy snapshot remains readable even when an older tab is still open.
+// Each write reloads the current snapshot *inside* the cross-tab lock.
+const legacyKey='ctfl-cn-401-v1';
+const storageKey='ctfl-cn-401-v2';
+const validId=id=>typeof id==='string' && /^(?:[a-f0-9]{32}|legacy-[dr]-[0-9]+)$/.test(id);
+function newId(){
+ return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+}
+function draftFor(settings){
+ const group=keyOf(settings);
+ return Object.values(db.drafts).filter(d=>keyOf(d)===group).sort((a,b)=>b.changed-a.changed)[0];
+}
+function refresh(){
+ const read=storage=>storage.getItem(storageKey)??storage.getItem(legacyKey);
+ let raw;
+ try{raw=read(localStorage);canStore=true}
+ catch{canStore=false;try{raw=read(sessionStorage)}catch{return}}
+ const stored=JSON.parse(raw||'null');
+ db={drafts:Object.create(null),records:[],mistakes:{},progress:{}};
  if(stored?.drafts&&Array.isArray(stored.records)){
-  for(const o of Object.values(stored.drafts))if(usable(o))db.drafts[keyOf(o)]=o;
+  for (const [i,o] of Object.values(stored.drafts).entries()){
+   if(!usable(o))continue;
+   if(!validId(o.id))o.id='legacy-d-'+i;
+   db.drafts[o.id]=o;
+  }
   db.records=stored.records.filter(o=>usable(o)&&total(o)===size(o)).slice(0,30);
+  db.records.forEach((o,i)=>{if(!validId(o.id))o.id='legacy-r-'+i});
   if(stored.mistakes&&typeof stored.mistakes==='object'){
    for(const [id,item] of Object.entries(stored.mistakes)){
     if(byID.has(id)&&Number.isSafeInteger(item?.count)&&item.count>0)
      db.mistakes[id]={count:item.count,solved:item.solved===true,last:Number(item.last)||0};
    }
   }else{
-   // Import legacy records once, including already graded answers in paused sessions.
    const timeline=[...db.records,...Object.values(db.drafts).filter(d=>d.instant)];
    timeline.sort((a,b)=>(a.finished||a.changed||0)-(b.finished||b.changed||0));
    for(const o of timeline)o.order.forEach((id,i)=>{
@@ -214,7 +230,42 @@ try{
   }
   restoreProgress(stored.progress);
  }
-}catch(e){canStore=false}
+}
+try{refresh()}catch{canStore=false}
+function persist(){
+ const storage=canStore?localStorage:sessionStorage;
+ storage.setItem(storageKey,JSON.stringify(db));
+}
+function saveDraft(o){
+ o.changed=Date.now();
+ o.revision=(o.revision||0)+1;
+ db.drafts[o.id]=JSON.parse(JSON.stringify(o));
+ persist();
+}
+// A readwrite transaction on the same IndexedDB store also serializes
+// callers on browsers without Web Locks. No answers are kept in this store.
+let mutex;
+function fallbackLock(task){
+ return new Promise((resolve,reject)=>{
+  const start=connection=>{
+   const tx=connection.transaction('queue','readwrite');
+   const req=tx.objectStore('queue').get('write');
+   req.onsuccess=()=>{try{resolve(task())}catch(e){reject(e)}};
+   tx.onabort=()=>reject(tx.error);
+  };
+  if(mutex)return start(mutex);
+  const open=indexedDB.open('ctfl-coordination',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('queue');
+  open.onsuccess=()=>{mutex=open.result;start(mutex)};
+  open.onerror=()=>reject(open.error);
+ });
+}
+function locked(task){
+ const transact=()=>{refresh();return task()};
+ if(navigator.locks?.request)return navigator.locks.request(storageKey,transact);
+ if(!canStore)return Promise.resolve().then(transact);
+ return fallbackLock(transact);
+}
 
 export {
   families, paperCodes, isOriginal, paperTitle, label, letters,
@@ -223,5 +274,6 @@ export {
   reference, at, quiz, complete, total, correct,
   numRight, regularRight, stamp, pageRef, db, mistakeCount,
   sampleMix, baseLetters, optionsFor, visibleLetter, visibleAnswer, persist,
-  recordJudgement, canStore, isStudy, studyIDs, statsFor
+  recordJudgement, canStore, isStudy, studyIDs, statsFor,
+  newId, validId, saveDraft, locked, storageKey, refresh, draftFor
 };

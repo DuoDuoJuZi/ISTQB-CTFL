@@ -5,4 +5,6 @@
 - A–D 卷共 186 题，含 A 卷附加题。试题、答案及解析来自 [CSTQB® 基础级下载页](https://www.tsting.cn/download/istqb/fl/foundation-level) 的中文模拟卷。
 - E–H 卷为原创练习，每卷 40 题，依据 CTFL v4.0.1 中文大纲（CN2.1）编写，非官方试题。
 
-网页采用原生 JavaScript 模块，无需构建，可直接部署到 GitHub Pages。
+每题附有大纲对应小节，支持始终显示或答完本题后显示。正文摘自 ISTQB®《认证测试工程师基础级大纲》v4.0.1（CSTQB® 中文版 CN2.1），版权归 ISTQB® 所有，仅供个人非商业学习。
+
+选卷、答题和成绩页各自独立。可在多个标签页同时练习，交卷只结束当前练习。项目使用原生 JavaScript 模块，无需构建，可直接部署到 GitHub Pages。

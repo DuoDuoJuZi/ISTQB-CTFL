@@ -1,5 +1,6 @@
 import { chapters, topicList, topicNames, sourceNames } from '../data/syllabus.js';
-import { db, byID, reference, statsFor, studyIDs, keyOf, mode, size, total } from './engine.js?v=6';
+import { byID, reference, statsFor, studyIDs, draftFor, mode, size, total } from './engine.js?v=7';
+import {readingChoice} from './ui.js';
 
 const signs = { new:'未练', done:'已练', missed:'错过' };
 const status = stat => stat.wrong ? 'missed' : stat.seen ? 'done' : 'new';
@@ -22,7 +23,7 @@ function topicRow(t) {
 function chapterRow(ch,source,index,expanded) {
  const topics=ch.sections.flatMap(s=>s.topics.map(t=>index.get(t.id)));
  const spec=studySpec(ch.id,source), ids=studyIDs(spec);
- const stats=statsFor(ids), draft=db.drafts[keyOf(spec)];
+ const stats=statsFor(ids), draft=draftFor(spec);
  const seen=topics.filter(t=>t.stats.seen).length;
  return `<section class="chapterNode">
   <div class="chapterRow">
@@ -72,7 +73,7 @@ function dashboard(source,opened) {
 
 function questionRow(uid,spec,preview) {
  const q=byID.get(uid), stats=statsFor([uid]), state=status(stats);
- const saved=db.drafts[keyOf({...spec,single:uid})];
+ const saved=draftFor({...spec,single:uid});
  return `<div class="studyQuestion">
    <div class="studyQuestionHead">
     <span>${dot(state)}${reference(q)} · ${q.key.length===2?'双选':'单选'}</span>
@@ -88,7 +89,7 @@ function escapeOption(s){
  return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 }
 function studyDialog(scope,source,prefs,preview) {
- const spec=studySpec(scope,source), ids=studyIDs(spec), draft=db.drafts[keyOf(spec)];
+ const spec=studySpec(scope,source), ids=studyIDs(spec), draft=draftFor(spec);
  const ch=chapters.find(c=>c.id===scope), stats=statsFor(ids);
  const title=ch?`第 ${scope} 章 · ${ch.name}`:`${scope} · ${topicNames.get(scope)}`;
  const extra=ids.filter(uid=>byID.get(uid).extra).length;
@@ -97,9 +98,10 @@ function studyDialog(scope,source,prefs,preview) {
  const html=`<div class="studyRange"><b>出题范围</b>${sourcePicker(source,true)}</div>
   <p class="studyFacts">${hint} · 共 ${ids.length} 题 · 已练 ${stats.seen} 题${stats.attempts?' · 正确率 '+rateText(stats):''}</p>
   <div class="studyOptions">${controls.map(([key,label])=>`<label><input type="checkbox" name="studyPref" value="${key}" ${prefs[key]?'checked':''}>${label}</label>`).join('')}</div>
+  ${readingChoice(prefs.always,'study')}
   ${draft?`<p class="studyDraft">上次已答 ${total(draft)} / ${size(draft)} 题 · ${mode(draft)}，续答保留上次设置</p>`:''}
   <div class="studyActions">
-   ${draft?`<button type="button" class="secondary" data-do="studyStart">重新开始</button><button type="button" class="primary" data-do="load" data-id="${keyOf(draft)}">继续答题</button>`:
+   ${draft?`<button type="button" class="secondary" data-do="studyStart">另开练习</button><button type="button" class="primary" data-do="load" data-id="${draft.id}">继续答题</button>`:
    `<button type="button" class="primary" data-do="studyStart" ${ids.length?'':'disabled'}>${ch?'开始章节练习':'练习全部'} · ${ids.length} 题</button>`}
   </div>
   ${ch?'':`<div class="studyQuestionList"><h3>对应题目</h3>${ids.map(uid=>questionRow(uid,spec,preview)).join('')}</div>`}`;
