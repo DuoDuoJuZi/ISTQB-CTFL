@@ -1,6 +1,6 @@
-import {enterExam,showRecord} from './attempts.js';
-import {openExam} from './quiz.js';
-import {msg,storageError,unavailable} from './ui.js';
+import {enterExam,showRecord} from './attempts.js?v=8';
+import {openExam} from './quiz.js?v=8';
+import {msg,storageError,unavailable} from './ui.js?v=8';
 
 async function loadExam(){
  const entry=await enterExam();

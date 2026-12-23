@@ -1,5 +1,5 @@
 import sections from '../data/reading.js';
-import {esc, icon, readingChoice} from './ui.js';
+import {esc, icon, readingChoice} from './ui.js?v=8';
 
 function paragraphs(lines){
  let inList=false, out='';

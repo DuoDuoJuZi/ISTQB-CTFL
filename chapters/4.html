@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测试分析和设计练习题与解析 | ISTQB CTFL 4.0.1 第 4 章</title>
+<meta name="description" content="结合计算例题复习等价类划分、二值和三值边界值分析、判定表测试、状态转移、语句覆盖与分支覆盖。本章共 92 道中文习题，支持分知识点练习。">
+<link rel="canonical" href="https://ctfl.duoduojuzi.com/chapters/4.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CTFL 练习室">
+<meta property="og:url" content="https://ctfl.duoduojuzi.com/chapters/4.html">
+<meta property="og:title" content="测试分析和设计练习题与解析 | ISTQB CTFL 4.0.1 第 4 章">
+<meta property="og:description" content="结合计算例题复习等价类划分、二值和三值边界值分析、判定表测试、状态转移、语句覆盖与分支覆盖。本章共 92 道中文习题，支持分知识点练习。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"ISTQB CTFL 第 4 章　测试分析和设计","url":"https://ctfl.duoduojuzi.com/chapters/4.html","description":"结合计算例题复习等价类划分、二值和三值边界值分析、判定表测试、状态转移、语句覆盖与分支覆盖。","inLanguage":"zh-CN","isAccessibleForFree":true,"learningResourceType":"复习指南与练习题","teaches":["黑盒、白盒与基于经验的技术","等价类划分","边界值分析","判定表测试","状态转移测试","语句测试和语句覆盖","分支测试和分支覆盖","白盒测试的价值","错误猜测","探索性测试","基于检查表的测试","协作编写用户故事","验收准则","验收测试驱动开发（ATDD）"],"isPartOf":{"@id":"https://ctfl.duoduojuzi.com/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CTFL 练习室","item":"https://ctfl.duoduojuzi.com/"},{"@type":"ListItem","position":2,"name":"第 4 章　测试分析和设计","item":"https://ctfl.duoduojuzi.com/chapters/4.html"}]}]}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<script>try{if(localStorage.getItem('ctfl-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+</head>
+<body>
+<header><div class="bar wrap">
+ <a class="brand" href="../"><img width="36" height="36" src="../favicon.svg" alt=""><span>CTFL <b>练习室</b></span></a>
+ <a class="nav-btn" href="../#guideIndex">全部章节</a>
+</div></header>
+<main class="wrap guidePage">
+ <nav class="crumbs" aria-label="面包屑"><a href="../">CTFL 练习室</a><span aria-hidden="true">/</span>第 4 章</nav>
+ <p class="guideEyebrow">ISTQB CTFL 4.0.1　·　14 个知识点　·　92 题</p>
+ <h1>测试分析和设计</h1>
+ <p class="guideIntro">结合计算例题复习等价类划分、二值和三值边界值分析、判定表测试、状态转移、语句覆盖与分支覆盖。</p>
+ <div class="guideStart"><a class="primary" href="../#practice=4">练习第 4 章 →</a><a href="#examples">先看例题 ↓</a></div>
+ <section class="guideNotes"><h2>复习要点</h2>
+  <h3>二值和三值边界值分析怎么算？</h3>
+  <p>假设输入只接受 1 到 5 的整数。二值分析在两处切换点分别取 0、1 和 5、6。三值分析还要考虑有效边界在区间内的相邻值 2 和 4。若上下界很近，最后要去掉重复的输入。</p>
+  <h3>判定表和状态转移怎么选？</h3>
+  <p>多个条件组合决定折扣时，可以把各组合列成规则，排除不可行组合。账户连续输错三次密码才锁定时，同一输入的结果与此前状态有关，更适合画出状态和转移。</p>
+  <h3>覆盖率计算时先去重</h3>
+  <p>两条用例都执行过同一语句，分子只计一次。对于没有 else 的 if，走一次真分支可能覆盖全部语句，却没有走到判断为假的分支。</p>
+ </section>
+ <section id="examples"><h2>原创例题与解析</h2>
+<section class="panel guideExample">
+ <h3>例题 1　边界值分析</h3>
+ <p class="guideMeta">原创 E 卷 · 第 21 题 · 单选 · FL-4.2.2</p>
+ <p>寄存柜接受 12 至 30 小时的整数预约，含两端，其他整数均拒绝。按二值边界值分析，已测 11、12、29、30，还缺哪个覆盖项？</p>
+ <ol type="A"><li>31</li><li>不缺</li><li>13</li><li>10</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　A</strong></p>
+  <p>A　正确。两处切换对应 11、12 和 30、31。29 不能替代 31。</p>
+  <p>B　不正确。尚未检查从 30 到 31 的行为变化。</p>
+  <p>C　不正确。它在有效区内，二值分析不要求再向内取一点。</p>
+  <p>D　不正确。它比最靠近有效区的下侧无效值还小 1。</p>
+  <a href="../#practice=4.2.2">练习这个知识点 →</a>
+ </details>
+</section>
+<section class="panel guideExample">
+ <h3>例题 2　语句测试和语句覆盖</h3>
+ <p class="guideMeta">原创 E 卷 · 第 24 题 · 单选 · FL-4.3.1</p>
+ <p>函数有 12 条可执行语句。第一条用例执行其中 8 条，第二条执行 7 条，两者共有 5 条。合并后的语句覆盖率约为多少？</p>
+ <ol type="A"><li>66.7%</li><li>100%</li><li>83.3%</li><li>62.5%</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　C</strong></p>
+  <p>A　不正确。这只计入第一条用例。</p>
+  <p>B　不正确。总执行次数超过 12 不代表每条语句都执行过。</p>
+  <p>C　正确。不同语句数为 8＋7－5＝10，覆盖率为 10/12。</p>
+  <p>D　不正确。两次覆盖率的平均值不是并集覆盖率。</p>
+  <a href="../#practice=4.3.1">练习这个知识点 →</a>
+ </details>
+</section>
+ </section>
+ <section class="guideTopics">
+  <h2>按知识点练习</h2>
+  <h3>4.1　测试技术概述</h3>
+  <div><a href="../#practice=4.1.1"><small>4.1.1</small> 黑盒、白盒与基于经验的技术</a></div>
+  <h3>4.2　黑盒测试技术</h3>
+  <div><a href="../#practice=4.2.1"><small>4.2.1</small> 等价类划分</a><a href="../#practice=4.2.2"><small>4.2.2</small> 边界值分析</a><a href="../#practice=4.2.3"><small>4.2.3</small> 判定表测试</a><a href="../#practice=4.2.4"><small>4.2.4</small> 状态转移测试</a></div>
+  <h3>4.3　白盒测试技术</h3>
+  <div><a href="../#practice=4.3.1"><small>4.3.1</small> 语句测试和语句覆盖</a><a href="../#practice=4.3.2"><small>4.3.2</small> 分支测试和分支覆盖</a><a href="../#practice=4.3.3"><small>4.3.3</small> 白盒测试的价值</a></div>
+  <h3>4.4　基于经验的测试技术</h3>
+  <div><a href="../#practice=4.4.1"><small>4.4.1</small> 错误猜测</a><a href="../#practice=4.4.2"><small>4.4.2</small> 探索性测试</a><a href="../#practice=4.4.3"><small>4.4.3</small> 基于检查表的测试</a></div>
+  <h3>4.5　基于协作的测试方法</h3>
+  <div><a href="../#practice=4.5.1"><small>4.5.1</small> 协作编写用户故事</a><a href="../#practice=4.5.2"><small>4.5.2</small> 验收准则</a><a href="../#practice=4.5.3"><small>4.5.3</small> 验收测试驱动开发（ATDD）</a></div>
+ </section>
+ <nav class="chapterNav" aria-label="其他章节"><a href="./1.html">1　测试基础</a><a href="./2.html">2　软件开发生存周期中的测试</a><a href="./3.html">3　静态测试</a><a href="./5.html">5　管理测试活动</a><a href="./6.html">6　测试工具</a></nav>
+</main>
+<footer class="wrap">复习要点与例题依据 <a href="https://www.tsting.cn/download/istqb/fl/foundation-level">CTFL 4.0.1 中文大纲</a>编写，供个人非商业学习。<a href="../">返回在线题库</a></footer>
+</body>
+</html>

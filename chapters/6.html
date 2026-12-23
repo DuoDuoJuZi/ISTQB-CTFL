@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测试工具练习题与解析 | ISTQB CTFL 4.0.1 第 6 章</title>
+<meta name="description" content="根据测试活动匹配测试管理、静态分析、执行和性能测试工具，判断哪些场景适合自动化，以及如何评估维护成本。本章共 16 道中文习题，支持分知识点练习。">
+<link rel="canonical" href="https://ctfl.duoduojuzi.com/chapters/6.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CTFL 练习室">
+<meta property="og:url" content="https://ctfl.duoduojuzi.com/chapters/6.html">
+<meta property="og:title" content="测试工具练习题与解析 | ISTQB CTFL 4.0.1 第 6 章">
+<meta property="og:description" content="根据测试活动匹配测试管理、静态分析、执行和性能测试工具，判断哪些场景适合自动化，以及如何评估维护成本。本章共 16 道中文习题，支持分知识点练习。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"ISTQB CTFL 第 6 章　测试工具","url":"https://ctfl.duoduojuzi.com/chapters/6.html","description":"根据测试活动匹配测试管理、静态分析、执行和性能测试工具，判断哪些场景适合自动化，以及如何评估维护成本。","inLanguage":"zh-CN","isAccessibleForFree":true,"learningResourceType":"复习指南与练习题","teaches":["测试工具的类型与用途","测试自动化的收益和风险"],"isPartOf":{"@id":"https://ctfl.duoduojuzi.com/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CTFL 练习室","item":"https://ctfl.duoduojuzi.com/"},{"@type":"ListItem","position":2,"name":"第 6 章　测试工具","item":"https://ctfl.duoduojuzi.com/chapters/6.html"}]}]}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<script>try{if(localStorage.getItem('ctfl-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+</head>
+<body>
+<header><div class="bar wrap">
+ <a class="brand" href="../"><img width="36" height="36" src="../favicon.svg" alt=""><span>CTFL <b>练习室</b></span></a>
+ <a class="nav-btn" href="../#guideIndex">全部章节</a>
+</div></header>
+<main class="wrap guidePage">
+ <nav class="crumbs" aria-label="面包屑"><a href="../">CTFL 练习室</a><span aria-hidden="true">/</span>第 6 章</nav>
+ <p class="guideEyebrow">ISTQB CTFL 4.0.1　·　2 个知识点　·　16 题</p>
+ <h1>测试工具</h1>
+ <p class="guideIntro">根据测试活动匹配测试管理、静态分析、执行和性能测试工具，判断哪些场景适合自动化，以及如何评估维护成本。</p>
+ <div class="guideStart"><a class="primary" href="../#practice=6">练习第 6 章 →</a><a href="#examples">先看例题 ↓</a></div>
+ <section class="guideNotes"><h2>复习要点</h2>
+  <h3>先找到工具要解决的问题</h3>
+  <p>要在提交代码时发现未使用的变量，可使用静态分析工具。要追踪需求关联了哪些用例和执行结果，可考虑测试管理工具。模拟大量用户并发请求时，需要关注负载生成和性能度量。</p>
+  <h3>自动化最适合什么任务？</h3>
+  <p>稳定、重复执行、预期结果明确的回归检查，容易从自动执行和一致的比较中获益。对于全新交互是否容易理解，人的观察与探索仍很重要。</p>
+  <h3>怎样识别被低估的成本？</h3>
+  <p>录制脚本只是起点。页面结构、接口、测试数据发生变化时，脚本和环境都可能需要维护。评估工具时应把培训、集成、维护与结果分析一起纳入。</p>
+ </section>
+ <section id="examples"><h2>原创例题与解析</h2>
+<section class="panel guideExample">
+ <h3>例题 1　测试工具的类型与用途</h3>
+ <p class="guideMeta">原创 E 卷 · 第 39 题 · 单选 · FL-6.1.1</p>
+ <p>团队想在合并代码前发现未使用的变量和不可达代码，且此时无法启动应用。首选哪类工具？</p>
+ <ol type="A"><li>动态覆盖率工具</li><li>缺陷跟踪工具</li><li>负载生成器</li><li>静态分析工具</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　D</strong></p>
+  <p>A　不正确。需要执行测试来记录经过的结构。</p>
+  <p>B　不正确。用于记录和跟踪已发现的问题。</p>
+  <p>C　不正确。用于施加工作负载。</p>
+  <p>D　正确。可以在不运行应用时分析代码结构。</p>
+  <a href="../#practice=6.1.1">练习这个知识点 →</a>
+ </details>
+</section>
+<section class="panel guideExample">
+ <h3>例题 2　测试自动化的收益和风险</h3>
+ <p class="guideMeta">原创 E 卷 · 第 40 题 · 单选 · FL-6.2.1</p>
+ <p>每天夜里用相同数据重复执行稳定的核心检查。下列哪项是自动化最直接的收益？</p>
+ <ol type="A"><li>以运行次数代替测试充分性评价</li><li>减少人工重复操作带来的执行差异</li><li>消除版本升级带来的维护投入</li><li>自动发现需求中未写出的预期</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　B</strong></p>
+  <p>A　不正确。运行次数本身没有说明检查范围。</p>
+  <p>B　正确。固定脚本能一致地完成重复步骤。</p>
+  <p>C　不正确。接口或环境变化仍可能影响脚本。</p>
+  <p>D　不正确。脚本仍需人定义合理的检查依据。</p>
+  <a href="../#practice=6.2.1">练习这个知识点 →</a>
+ </details>
+</section>
+ </section>
+ <section class="guideTopics">
+  <h2>按知识点练习</h2>
+  <h3>6.1　测试活动中的工具支持</h3>
+  <div><a href="../#practice=6.1.1"><small>6.1.1</small> 测试工具的类型与用途</a></div>
+  <h3>6.2　测试自动化的收益和风险</h3>
+  <div><a href="../#practice=6.2.1"><small>6.2.1</small> 测试自动化的收益和风险</a></div>
+ </section>
+ <nav class="chapterNav" aria-label="其他章节"><a href="./1.html">1　测试基础</a><a href="./2.html">2　软件开发生存周期中的测试</a><a href="./3.html">3　静态测试</a><a href="./4.html">4　测试分析和设计</a><a href="./5.html">5　管理测试活动</a></nav>
+</main>
+<footer class="wrap">复习要点与例题依据 <a href="https://www.tsting.cn/download/istqb/fl/foundation-level">CTFL 4.0.1 中文大纲</a>编写，供个人非商业学习。<a href="../">返回在线题库</a></footer>
+</body>
+</html>

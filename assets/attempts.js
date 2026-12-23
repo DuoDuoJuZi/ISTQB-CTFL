@@ -1,7 +1,7 @@
 import {
  db, byID, shuffled, baseLetters, isStudy, isMix, sampleMix, paperIDs, total, size,
  locked, newId, validId, saveDraft, persist, complete, recordJudgement
-} from './engine.js?v=7';
+} from './engine.js?v=8';
 
 const examURL=id=>'./exam.html?id='+encodeURIComponent(id);
 const resultURL=id=>'./result.html?id='+encodeURIComponent(id);

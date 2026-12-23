@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测试基础练习题与解析 | ISTQB CTFL 4.0.1 第 1 章</title>
+<meta name="description" content="从一条失败的测试追溯到代码缺陷，再区分人为错误和根本原因。结合七项测试原则，判断看到的证据能支持什么结论。本章共 70 道中文习题，支持分知识点练习。">
+<link rel="canonical" href="https://ctfl.duoduojuzi.com/chapters/1.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CTFL 练习室">
+<meta property="og:url" content="https://ctfl.duoduojuzi.com/chapters/1.html">
+<meta property="og:title" content="测试基础练习题与解析 | ISTQB CTFL 4.0.1 第 1 章">
+<meta property="og:description" content="从一条失败的测试追溯到代码缺陷，再区分人为错误和根本原因。结合七项测试原则，判断看到的证据能支持什么结论。本章共 70 道中文习题，支持分知识点练习。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"ISTQB CTFL 第 1 章　测试基础","url":"https://ctfl.duoduojuzi.com/chapters/1.html","description":"从一条失败的测试追溯到代码缺陷，再区分人为错误和根本原因。结合七项测试原则，判断看到的证据能支持什么结论。","inLanguage":"zh-CN","isAccessibleForFree":true,"learningResourceType":"复习指南与练习题","teaches":["测试目的","测试与调试","测试对成功的贡献","测试与质量保证","错误、缺陷、失效和根本原因","七项测试原则","测试活动和任务","上下文对测试过程的影响","测试件","测试依据与测试件的可追溯性","测试活动中的角色","测试所需的通用技能","完整团队方法","测试独立性"],"isPartOf":{"@id":"https://ctfl.duoduojuzi.com/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CTFL 练习室","item":"https://ctfl.duoduojuzi.com/"},{"@type":"ListItem","position":2,"name":"第 1 章　测试基础","item":"https://ctfl.duoduojuzi.com/chapters/1.html"}]}]}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<script>try{if(localStorage.getItem('ctfl-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+</head>
+<body>
+<header><div class="bar wrap">
+ <a class="brand" href="../"><img width="36" height="36" src="../favicon.svg" alt=""><span>CTFL <b>练习室</b></span></a>
+ <a class="nav-btn" href="../#guideIndex">全部章节</a>
+</div></header>
+<main class="wrap guidePage">
+ <nav class="crumbs" aria-label="面包屑"><a href="../">CTFL 练习室</a><span aria-hidden="true">/</span>第 1 章</nav>
+ <p class="guideEyebrow">ISTQB CTFL 4.0.1　·　14 个知识点　·　70 题</p>
+ <h1>测试基础</h1>
+ <p class="guideIntro">从一条失败的测试追溯到代码缺陷，再区分人为错误和根本原因。结合七项测试原则，判断看到的证据能支持什么结论。</p>
+ <div class="guideStart"><a class="primary" href="../#practice=1">练习第 1 章 →</a><a href="#examples">先看例题 ↓</a></div>
+ <section class="guideNotes"><h2>复习要点</h2>
+  <h3>怎样区分错误、缺陷和失效？</h3>
+  <p>开发人员误读“满 100 元免运费”的要求，这是人的错误。代码写成金额大于 100，是工作产品中的缺陷。恰好 100 元时系统仍收取运费，才是运行中观察到的失效。</p>
+  <h3>回归用例一直全绿，能说明什么？</h3>
+  <p>只能说明这批检查在当前条件下通过了。若新增了优惠券叠加规则，重复原来的单券用例可能发现不了新问题。保留有价值的回归检查，再针对变化补充用例，体现了大纲中的“测试会无效”原则。</p>
+  <h3>测试和调试如何分工？</h3>
+  <p>测试可以暴露失效，也可以通过评审直接发现缺陷。调试负责定位与修复原因。判断题目时，先看活动要达到的目的，再看执行者的岗位。</p>
+ </section>
+ <section id="examples"><h2>原创例题与解析</h2>
+<section class="panel guideExample">
+ <h3>例题 1　错误、缺陷、失效和根本原因</h3>
+ <p class="guideMeta">原创 E 卷 · 第 2 题 · 单选 · FL-1.2.3</p>
+ <p>门店换算重量时把克当成千克。复盘发现新员工没接受单位培训，误读接口文档，随后写入了错误的换算式，最终顾客看到了异常高的运费。哪一项是缺陷？</p>
+ <ol type="A"><li>程序中的错误换算式</li><li>缺少单位培训</li><li>页面显示异常运费</li><li>员工误读接口文档</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　A</strong></p>
+  <p>A　正确。工作产品中可以被触发的问题就是缺陷。</p>
+  <p>B　不正确。这是促成人为错误的根本原因。</p>
+  <p>C　不正确。这是执行时可观察到的失效。</p>
+  <p>D　不正确。误读是人的错误行为。</p>
+  <a href="../#practice=1.2.3">练习这个知识点 →</a>
+ </details>
+</section>
+<section class="panel guideExample">
+ <h3>例题 2　七项测试原则</h3>
+ <p class="guideMeta">原创 E 卷 · 第 3 题 · 单选 · FL-1.3.1</p>
+ <p>一套支付脚本半年未变，每周全绿。近期缺陷多来自新增的组合支付。哪项行动最直接应对“测试会磨损”？</p>
+ <ol type="A"><li>按模块缺陷数从高到低排列同一批脚本</li><li>把相同脚本从每周一次改为每天一次</li><li>把全部脚本翻译成另一种编程语言，逻辑保持不变</li><li>保留有价值的回归检查，更新数据并补充新的支付组合</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　D</strong></p>
+  <p>A　不正确。排序可能更早发现失效，仍未覆盖新增组合。</p>
+  <p>B　不正确。执行更频繁没有改变检查范围。</p>
+  <p>C　不正确。换语言没有改变测试意图。</p>
+  <p>D　正确。改变测试能够发现旧脚本触及不到的问题。</p>
+  <a href="../#practice=1.3.1">练习这个知识点 →</a>
+ </details>
+</section>
+ </section>
+ <section class="guideTopics">
+  <h2>按知识点练习</h2>
+  <h3>1.1　什么是测试</h3>
+  <div><a href="../#practice=1.1.1"><small>1.1.1</small> 测试目的</a><a href="../#practice=1.1.2"><small>1.1.2</small> 测试与调试</a></div>
+  <h3>1.2　为什么需要测试</h3>
+  <div><a href="../#practice=1.2.1"><small>1.2.1</small> 测试对成功的贡献</a><a href="../#practice=1.2.2"><small>1.2.2</small> 测试与质量保证</a><a href="../#practice=1.2.3"><small>1.2.3</small> 错误、缺陷、失效和根本原因</a></div>
+  <h3>1.3　测试原则</h3>
+  <div><a href="../#practice=1.3.1"><small>1.3.1</small> 七项测试原则</a></div>
+  <h3>1.4　测试活动、测试件和测试角色</h3>
+  <div><a href="../#practice=1.4.1"><small>1.4.1</small> 测试活动和任务</a><a href="../#practice=1.4.2"><small>1.4.2</small> 上下文对测试过程的影响</a><a href="../#practice=1.4.3"><small>1.4.3</small> 测试件</a><a href="../#practice=1.4.4"><small>1.4.4</small> 测试依据与测试件的可追溯性</a><a href="../#practice=1.4.5"><small>1.4.5</small> 测试活动中的角色</a></div>
+  <h3>1.5　测试中的基本技能和良好实践</h3>
+  <div><a href="../#practice=1.5.1"><small>1.5.1</small> 测试所需的通用技能</a><a href="../#practice=1.5.2"><small>1.5.2</small> 完整团队方法</a><a href="../#practice=1.5.3"><small>1.5.3</small> 测试独立性</a></div>
+ </section>
+ <nav class="chapterNav" aria-label="其他章节"><a href="./2.html">2　软件开发生存周期中的测试</a><a href="./3.html">3　静态测试</a><a href="./4.html">4　测试分析和设计</a><a href="./5.html">5　管理测试活动</a><a href="./6.html">6　测试工具</a></nav>
+</main>
+<footer class="wrap">复习要点与例题依据 <a href="https://www.tsting.cn/download/istqb/fl/foundation-level">CTFL 4.0.1 中文大纲</a>编写，供个人非商业学习。<a href="../">返回在线题库</a></footer>
+</body>
+</html>

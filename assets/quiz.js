@@ -1,7 +1,7 @@
-import { isOriginal, label, letters, letter, byID, isMix, size, mode, sessionName, hasSource, reference, at, quiz, complete, total, correct, numRight, pageRef, db, optionsFor, visibleLetter, visibleAnswer, canStore, isStudy, saveDraft, locked } from './engine.js?v=7';
-import { $, app, nav, pop, icon, esc, btn, topTools, topPage, toggleTheme, support, bookLink, msg, showDialog, confirmBox, scoreParts, renderParts, storageError, clearSolved } from './ui.js';
-import { retry, goBack, editAttempt, saveAnswer, archive, submitRun } from './attempts.js';
-import {reading} from './reading.js';
+import { isOriginal, label, letters, letter, byID, isMix, size, mode, sessionName, hasSource, reference, at, quiz, complete, total, correct, numRight, pageRef, db, optionsFor, visibleLetter, visibleAnswer, canStore, isStudy, saveDraft, locked } from './engine.js?v=8';
+import { $, app, nav, pop, icon, esc, btn, topTools, topPage, toggleTheme, support, bookLink, msg, showDialog, confirmBox, scoreParts, renderParts, storageError, clearSolved } from './ui.js?v=8';
+import { retry, goBack, editAttempt, saveAnswer, archive, submitRun } from './attempts.js?v=8';
+import {reading} from './reading.js?v=8';
 
 let run, state, filter='all', reviewIds=[], peeking=false, removal=[];
 function saveRun(){saveDraft(run)}

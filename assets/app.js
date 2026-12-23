@@ -1,9 +1,10 @@
-import { families, paperCodes, isOriginal, paperTitle, byID, isMix, paperIDs, poolIDs, size, mode, summaryName, reference, total, correct, stamp, db, sampleMix, canStore, isStudy, studyIDs, locked, storageKey, refresh, draftFor } from './engine.js?v=7';
-import { $, app, nav, pop, icon, esc, btn, topTools, topPage, toggleTheme, bookLink, msg, showDialog, confirmBox, scoreParts, renderParts, readingChoice, storageError, clearSolved } from './ui.js';
-import { start, resume, showRecord, resultFor } from './attempts.js';
-import { chapters } from '../data/syllabus.js';
-import { dashboard, studyDialog, studySpec } from './study.js?v=7';
+import { families, paperCodes, isOriginal, paperTitle, byID, isMix, paperIDs, poolIDs, size, mode, summaryName, reference, total, correct, stamp, db, sampleMix, canStore, isStudy, studyIDs, locked, storageKey, refresh, draftFor } from './engine.js?v=8';
+import { $, app, nav, pop, icon, esc, btn, topTools, topPage, toggleTheme, bookLink, msg, showDialog, confirmBox, scoreParts, renderParts, readingChoice, storageError, clearSolved } from './ui.js?v=8';
+import { start, resume, showRecord, resultFor } from './attempts.js?v=8';
+import { chapters, topicNames } from '../data/syllabus.js';
+import { dashboard, studyDialog, studySpec } from './study.js?v=8';
 
+const homeTitle=document.title;
 let setup={paper:'A',instant:true,extra:false,onlyExtra:false,shuffle:false,mixOpts:false},state='home';
 let aScope='main',mixState={sources:paperCodes.slice(),extra:true,count:40,shuffle:true},paperShuffle=false;
 const lastPaper = families.map(group => group[0]);
@@ -80,7 +81,7 @@ function bookView(reset=false,wrongFrom=null){
  const ids=bookIDs(),d=savedBook();
  if(bookPaper!=='all'&&!ids.some(id=>byID.get(id).paper===bookPaper))bookPaper='all';
  const visible=listedIDs(),solved=ids.filter(id=>db.mistakes[id].solved).length;
- state='book';menu();document.title='错题本 · CTFL 练习室';
+ state='book';$('#welcome').hidden=$('#guideIndex').hidden=true;menu();document.title='错题本 · CTFL 练习室';
  app.innerHTML=`<section class="bookhead">
  <div><h1>错题本</h1>
  <p>共 <b>${ids.length}</b> 道错题<span>·</span>待巩固 ${ids.length-solved} 题<span>·</span>已答对 ${solved} 题</p></div>
@@ -150,7 +151,7 @@ function help(){
  <h3>选择试卷</h3><p>A 卷可选 40 道正题、正题加 26 道附加题，或仅做附加题。B–D 卷各有 40 道正题。原创卷 E–H 每卷 40 题，含 38 道单选和 2 道双选。</p>
  <h3>混合卷</h3><p>默认从八套卷中抽取 40 题，包括 A 卷附加题。可指定来源和总题数，按所选卷尽量均分，不重复抽题。只选一套也能组卷。开启附加题时，分给 A 卷的名额会包含附加题。混合卷每题 1 分，合并计分。</p>
  <h3>章节练习与大纲</h3><p>点击“章节练习”，切换全部、官方卷或原创卷，可按章答题。点击章节名展开知识点，再点知识点可看题、单练或整组练习。官方卷包括 A 卷附加题。未完成的练习可从练习记录继续。</p>
- <h3>章节正确率</h3><p>按当前题源中答对次数除以已判分次数计算，整卷、混合卷、章节和错题重练都计入。逐题模式在选满后统计，闭卷只在交卷后统计。灰色表示未练，绿色表示练过且未答错，红色表示曾经答错。移出错题本不会清除历史。</p>
+ <h3>章节正确率</h3><p>最新正确率按每道题最近一次判分计算。比如一道题先错后对，最新正确率为 100%，累计正确率为 50%。点击章节练习或知识点即可对照两种正确率。所有练习模式都参与统计，逐题模式选满后更新，闭卷交卷后更新。灰色表示未练，绿色表示已练的题都答对了，红色表示还有待订正的题。移出错题本不会清除历史。</p>
  <p>首次使用时，从本浏览器保留的交卷记录、已判分的练习进度和错题本恢复统计。更早且已无记录的作答无法还原。之后累计统计独立于最近 30 次交卷记录。</p>
  <h3>题目和选项顺序</h3><p>两个乱序开关可以单独使用。答题中途退出后，继续练习会保留题目和选项的顺序。若开启选项乱序，解析会按屏幕上的选项顺序排列，文中的选项字母也会同步更新。</p>
  <h3>错题本</h3><p>逐题公布时，错题立即收录。关闭后，交卷时按最终答案收录。重复答错只累计次数。可按试卷筛选、跨卷勾选或单独练习一道题。答对后可在解析、成绩单或错题本中移除，之后再答错会重新收录。</p>
@@ -180,9 +181,8 @@ function mixedIcon(){
  return `<svg class="doc" viewBox="0 0 52 58" aria-hidden="true"><rect x="4" y="7" width="36" height="44" rx="6" transform="rotate(-10 22 29)" fill="#a2ccf2"/><rect x="10" y="4" width="36" height="45" rx="6" transform="rotate(8 28 26)" fill="#6dc2b5"/><rect x="10" y="10" width="38" height="44" rx="6" fill="#d3f1e8" stroke="#50b4a7" stroke-width="1.3"/><path d="M18 24h3c8 0 9 15 16 15h3m-4-4 4 4-4 4M18 39h3c3 0 4-2 6-5m5-7c2-2 3-3 6-3h2m-4-4 4 4-4 4" fill="none" stroke="#0f776b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function home(keepPosition=false){
- state='home';menu();document.title='CTFL 练习室 · 选择试卷';
- app.innerHTML=`<section class="hero"><div><h1>选择试卷</h1><p>ISTQB® 认证测试工程师基础级 · 4.0.1 版</p></div>${$('#art').innerHTML}</section>
- <div class="studyToolbar"><div class="families" role="group" aria-label="试卷类型">${['模拟卷','原创卷'].map((name,i)=>
+ state='home';$('#welcome').hidden=$('#guideIndex').hidden=false;menu();document.title=homeTitle;
+ app.innerHTML=`<div class="studyToolbar"><div class="families" role="group" aria-label="试卷类型">${['模拟卷','原创卷'].map((name,i)=>
   btn('family',name+' <small>'+families[i][0]+'–'+families[i].at(-1)+'</small>','','data-i="'+i+'" aria-pressed="'+(family===i)+'"')
  ).join('')}</div>
  ${btn('studyJump',icon('book')+'章节练习<span aria-hidden="true">↓</span>','studyJump','aria-controls="study"')}</div>
@@ -205,11 +205,26 @@ function runScopeTarget(scope){
 function refreshStudy(){
  $('#study').innerHTML=dashboard(studySource,openedChapters);
 }
+function studyContent(scope){
+ return studyDialog(scope,studySource,{...studyPrefs,always},q=>renderParts(q,'stem'));
+}
+// Only patch the counters and resume buttons. Keep scroll, expanded choices
+// and unsaved settings intact while another tab grades a question.
+function syncStudyDialog(){
+ const fresh=document.createElement('template');
+ fresh.innerHTML=studyContent(studyScope).html;
+ for(const selector of ['.studyFacts','.studyResume','.studyQuestionHead']){
+  const parts=fresh.content.querySelectorAll(selector);
+  pop.querySelectorAll(selector).forEach((el,i)=>{
+   if(parts[i]&&el.innerHTML!==parts[i].innerHTML)el.innerHTML=parts[i].innerHTML;
+  });
+ }
+}
 function studyPicker(scope){
  studyScope=scope;
  const s=setting();
  studyPrefs??={instant:s.instant,shuffle:s.shuffle,mixOpts:s.mixOpts};
- const details=studyDialog(scope,studySource,{...studyPrefs,always},q=>renderParts(q,'stem'));
+ const details=studyContent(scope);
  showDialog(details.title,details.html,'studyDialog');
  $('.studyDialog .dbody').scrollTop=0;
 }
@@ -395,11 +410,20 @@ function updateHome(){
  else{menu();refreshStudy();$('#actions').innerHTML=actionContent(setting())}
 }
 let needsRefresh=false;
-window.addEventListener('storage',e=>{
- if(e.key!==storageKey)return;
+function syncHome(){
  refresh();
- if(pop.open)needsRefresh=true;
- else updateHome();
+ if(!pop.open)return updateHome();
+ if(pop.className==='studyDialog'){
+  syncStudyDialog();
+  refreshStudy();
+ }
+ needsRefresh=true;
+}
+window.addEventListener('storage',e=>{
+ if(e.key===storageKey)syncHome();
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')syncHome();
 });
 pop.addEventListener('close',()=>{
  if(needsRefresh){needsRefresh=false;updateHome()}
@@ -413,4 +437,15 @@ if(location.hash==='#book'||location.hash==='#wrong'){
 }else{
  home();
  if(location.hash==='#study'&&studyScope)focusStudy(runScopeTarget(studyScope));
+ else if(location.hash==='#guideIndex')$('#guideIndex').scrollIntoView();
+ else if(location.hash.startsWith('#practice=')){
+  const scope=location.hash.slice('#practice='.length);
+  if(topicNames.has(scope)||chapters.some(c=>c.id===scope)){
+   studySource='all';
+   openedChapters.add(scope[0]);
+   refreshStudy();
+   focusStudy(runScopeTarget(scope));
+   studyPicker(scope);
+  }
+ }
 }

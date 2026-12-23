@@ -1,4 +1,4 @@
-import { label, isMix, size, summaryName, at, quiz, correct, numRight, regularRight, db, mistakeCount, persist, isStudy } from './engine.js?v=7';
+import { label, isMix, size, summaryName, at, quiz, correct, numRight, regularRight, db, mistakeCount, persist, isStudy } from './engine.js?v=8';
 const $=s=>document.querySelector(s);
 const app=$('#app'),nav=$('#nav'),pop=$('#pop');
 const icons={

@@ -80,7 +80,7 @@ const regularRight=o=>o.order.reduce((n,uid,i)=>n+Number(!at(o,i).extra&&correct
 const stamp=o=>summaryName(o)+' · '+size(o)+' 题 · '+mode(o)+(o.shuffle?' · 题目乱序':'')+(o.mixOpts?' · 选项乱序':'');
 const range=(a,b)=>a===b?a:a+'–'+b;
 const pageRef=(q,t)=>range(q[t+'p'],q[t+'e']);
-let db={drafts:Object.create(null),records:[],mistakes:{},progress:{}},canStore=true;
+let db={drafts:Object.create(null),records:[],mistakes:{},progress:{},latest:{}},canStore=true;
 const mistakeCount=()=>Object.keys(db.mistakes).length;
 function sampleMix(o){
  const pools={};
@@ -141,17 +141,39 @@ function tally(uid, right) {
  if (right) item.right++;
  else item.wrong++;
 }
+const percent=(count,total)=>total ? Math.round(count*1000/total)/10 : null;
+// A retry replaces the previous verdict for this question in the outline.
+// Retain lifetime counts for comparison, even after a notebook clean-up.
 function statsFor(ids) {
- let right=0, wrong=0, seen=0;
+ let right=0, seen=0, attempts=0, allRight=0;
  for (const uid of ids) {
   const item=db.progress[uid];
-  if (!item) continue;
-  right+=item.right;
-  wrong+=item.wrong;
-  if (item.right+item.wrong) seen++;
+  if (!item || !(item.right+item.wrong)) continue;
+  seen++;
+  if(db.latest[uid])right++;
+  allRight+=item.right;
+  attempts+=item.right+item.wrong;
  }
- const attempts=right+wrong;
- return {right, wrong, attempts, seen, rate:attempts ? Math.round(right*1000/attempts)/10 : null};
+ return {right,wrong:seen-right,seen,rate:percent(right,seen),
+  attempts,allRight,cumulativeRate:percent(allRight,attempts)};
+}
+function restoreLatest(saved,hasNotebook){
+ // In pre-upgrade saves a wrong answer always creates a notebook entry.
+ // A later correct answer marks it solved, after which it can be removed.
+ const known=new Map();
+ if(!hasNotebook){
+  const history=[...db.records,...Object.values(db.drafts).filter(d=>d.instant)];
+  history.sort((a,b)=>(a.finished||a.changed||0)-(b.finished||b.changed||0));
+  for(const o of history)o.order.forEach((uid,i)=>{
+   if(complete(o,i))known.set(uid,correct(o,i));
+  });
+ }
+ for(const [uid,{right,wrong}] of Object.entries(db.progress)){
+  if(!right&&!wrong)continue;
+  if(typeof saved?.[uid]==='boolean')db.latest[uid]=saved[uid];
+  else if(!right||!wrong)db.latest[uid]=right>0;
+  else db.latest[uid]=known.get(uid)??db.mistakes[uid]?.solved??true;
+ }
 }
 function restoreProgress(saved) {
  if (saved && typeof saved==='object' && !Array.isArray(saved)) {
@@ -178,7 +200,9 @@ function restoreProgress(saved) {
 // Called once per locked answer or once per question at deferred submission.
 function recordJudgement(o,i,when=Date.now()){
  if(!complete(o,i))return;
- tally(o.order[i],correct(o,i));
+ const uid=o.order[i],right=correct(o,i);
+ db.latest[uid]=right;
+ tally(uid,right);
  updateMistake(o,i,when);
 }
 function updateMistake(o,i,when){
@@ -207,7 +231,7 @@ function refresh(){
  try{raw=read(localStorage);canStore=true}
  catch{canStore=false;try{raw=read(sessionStorage)}catch{return}}
  const stored=JSON.parse(raw||'null');
- db={drafts:Object.create(null),records:[],mistakes:{},progress:{}};
+ db={drafts:Object.create(null),records:[],mistakes:{},progress:{},latest:{}};
  if(stored?.drafts&&Array.isArray(stored.records)){
   for (const [i,o] of Object.values(stored.drafts).entries()){
    if(!usable(o))continue;
@@ -229,6 +253,7 @@ function refresh(){
    });
   }
   restoreProgress(stored.progress);
+  restoreLatest(stored.latest,!!stored.mistakes);
  }
 }
 try{refresh()}catch{canStore=false}

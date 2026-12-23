@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理测试活动练习题与解析 | ISTQB CTFL 4.0.1 第 5 章</title>
+<meta name="description" content="练习三点估算、测试用例优先级和风险分析，区分项目风险与产品风险，梳理测试计划、度量与缺陷报告。本章共 80 道中文习题，支持分知识点练习。">
+<link rel="canonical" href="https://ctfl.duoduojuzi.com/chapters/5.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CTFL 练习室">
+<meta property="og:url" content="https://ctfl.duoduojuzi.com/chapters/5.html">
+<meta property="og:title" content="管理测试活动练习题与解析 | ISTQB CTFL 4.0.1 第 5 章">
+<meta property="og:description" content="练习三点估算、测试用例优先级和风险分析，区分项目风险与产品风险，梳理测试计划、度量与缺陷报告。本章共 80 道中文习题，支持分知识点练习。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"ISTQB CTFL 第 5 章　管理测试活动","url":"https://ctfl.duoduojuzi.com/chapters/5.html","description":"练习三点估算、测试用例优先级和风险分析，区分项目风险与产品风险，梳理测试计划、度量与缺陷报告。","inLanguage":"zh-CN","isAccessibleForFree":true,"learningResourceType":"复习指南与练习题","teaches":["测试计划的目的和内容","迭代和发布规划","入口准则和出口准则","估算技术","测试用例优先级排序","测试金字塔","测试象限","风险定义和风险属性","项目风险和产品风险","产品风险分析","产品风险控制","测试度量","测试报告的目的、内容和受众","沟通测试状态","配置管理对测试的支持","编写缺陷报告"],"isPartOf":{"@id":"https://ctfl.duoduojuzi.com/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CTFL 练习室","item":"https://ctfl.duoduojuzi.com/"},{"@type":"ListItem","position":2,"name":"第 5 章　管理测试活动","item":"https://ctfl.duoduojuzi.com/chapters/5.html"}]}]}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<script>try{if(localStorage.getItem('ctfl-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+</head>
+<body>
+<header><div class="bar wrap">
+ <a class="brand" href="../"><img width="36" height="36" src="../favicon.svg" alt=""><span>CTFL <b>练习室</b></span></a>
+ <a class="nav-btn" href="../#guideIndex">全部章节</a>
+</div></header>
+<main class="wrap guidePage">
+ <nav class="crumbs" aria-label="面包屑"><a href="../">CTFL 练习室</a><span aria-hidden="true">/</span>第 5 章</nav>
+ <p class="guideEyebrow">ISTQB CTFL 4.0.1　·　16 个知识点　·　80 题</p>
+ <h1>管理测试活动</h1>
+ <p class="guideIntro">练习三点估算、测试用例优先级和风险分析，区分项目风险与产品风险，梳理测试计划、度量与缺陷报告。</p>
+ <div class="guideStart"><a class="primary" href="../#practice=5">练习第 5 章 →</a><a href="#examples">先看例题 ↓</a></div>
+ <section class="guideNotes"><h2>复习要点</h2>
+  <h3>怎样做加权三点估算？</h3>
+  <p>设最乐观、最可能、最悲观工作量分别为 a、m、b。加权估算值为 (a + 4m + b) / 6，标准差为 (b − a) / 6。若三者为 3、6、15 人时，估算值为 7 人时，标准差为 2 人时。</p>
+  <h3>项目风险与产品风险的区别</h3>
+  <p>环境延期交付会妨碍测试按时完成，属于项目风险。系统高并发时重复扣款会损害用户利益，属于产品风险。看题目描述的直接后果，就能区分这两类风险。</p>
+  <h3>如何按附加覆盖率排序？</h3>
+  <p>每选出一条用例，就从其余用例的覆盖集合中扣除已经覆盖的项。下一轮比较各自还能新增多少覆盖项，同时要满足用例依赖关系。</p>
+ </section>
+ <section id="examples"><h2>原创例题与解析</h2>
+<section class="panel guideExample">
+ <h3>例题 1　估算技术</h3>
+ <p class="guideMeta">原创 E 卷 · 第 32 题 · 单选 · FL-5.1.4</p>
+ <p>按大纲中的加权三点估算法，单次演练最乐观需 4 人时，最可能需 7 人时，最悲观需 22 人时。估算值及标准差是多少？</p>
+ <ol type="A"><li>9 人时，标准差 3 人时</li><li>9 人时，标准差 9 人时</li><li>11 人时，标准差 3 人时</li><li>7 人时，标准差 3 人时</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　A</strong></p>
+  <p>A　正确。估算为 (4＋4×7＋22)/6＝9，标准差为 (22－4)/6＝3。</p>
+  <p>B　不正确。标准差用极差除以 6，不能除以 2。</p>
+  <p>C　不正确。11 是未加权的算术平均数。</p>
+  <p>D　不正确。最可能值是加权计算的输入。</p>
+  <a href="../#practice=5.1.4">练习这个知识点 →</a>
+ </details>
+</section>
+<section class="panel guideExample">
+ <h3>例题 2　项目风险和产品风险</h3>
+ <p class="guideMeta">原创 E 卷 · 第 35 题 · 多选，选两项 · FL-5.2.2</p>
+ <p>以下哪两项描述了产品风险？</p>
+ <ol type="A"><li>高并发购票可能产生重复座位号</li><li>供应商可能追加联调费用</li><li>历史订单导出可能暴露其他用户的信息</li><li>唯一熟悉票务协议的工程师可能离职</li><li>压测环境的采购可能推迟两周</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　A、C</strong></p>
+  <p>A　正确。该风险涉及产品功能正确性。</p>
+  <p>B　不正确。费用变化影响项目预算。</p>
+  <p>C　正确。该风险涉及产品的保密性。</p>
+  <p>D　不正确。人员流失影响项目资源。</p>
+  <p>E　不正确。环境未按时到位影响项目实施。</p>
+  <a href="../#practice=5.2.2">练习这个知识点 →</a>
+ </details>
+</section>
+ </section>
+ <section class="guideTopics">
+  <h2>按知识点练习</h2>
+  <h3>5.1　测试规划</h3>
+  <div><a href="../#practice=5.1.1"><small>5.1.1</small> 测试计划的目的和内容</a><a href="../#practice=5.1.2"><small>5.1.2</small> 迭代和发布规划</a><a href="../#practice=5.1.3"><small>5.1.3</small> 入口准则和出口准则</a><a href="../#practice=5.1.4"><small>5.1.4</small> 估算技术</a><a href="../#practice=5.1.5"><small>5.1.5</small> 测试用例优先级排序</a><a href="../#practice=5.1.6"><small>5.1.6</small> 测试金字塔</a><a href="../#practice=5.1.7"><small>5.1.7</small> 测试象限</a></div>
+  <h3>5.2　风险管理</h3>
+  <div><a href="../#practice=5.2.1"><small>5.2.1</small> 风险定义和风险属性</a><a href="../#practice=5.2.2"><small>5.2.2</small> 项目风险和产品风险</a><a href="../#practice=5.2.3"><small>5.2.3</small> 产品风险分析</a><a href="../#practice=5.2.4"><small>5.2.4</small> 产品风险控制</a></div>
+  <h3>5.3　测试监测、测试控制和测试完成</h3>
+  <div><a href="../#practice=5.3.1"><small>5.3.1</small> 测试度量</a><a href="../#practice=5.3.2"><small>5.3.2</small> 测试报告的目的、内容和受众</a><a href="../#practice=5.3.3"><small>5.3.3</small> 沟通测试状态</a></div>
+  <h3>5.4　配置管理</h3>
+  <div><a href="../#practice=5.4.1"><small>5.4.1</small> 配置管理对测试的支持</a></div>
+  <h3>5.5　缺陷管理</h3>
+  <div><a href="../#practice=5.5.1"><small>5.5.1</small> 编写缺陷报告</a></div>
+ </section>
+ <nav class="chapterNav" aria-label="其他章节"><a href="./1.html">1　测试基础</a><a href="./2.html">2　软件开发生存周期中的测试</a><a href="./3.html">3　静态测试</a><a href="./4.html">4　测试分析和设计</a><a href="./6.html">6　测试工具</a></nav>
+</main>
+<footer class="wrap">复习要点与例题依据 <a href="https://www.tsting.cn/download/istqb/fl/foundation-level">CTFL 4.0.1 中文大纲</a>编写，供个人非商业学习。<a href="../">返回在线题库</a></footer>
+</body>
+</html>

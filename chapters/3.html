@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>静态测试练习题与解析 | ISTQB CTFL 4.0.1 第 3 章</title>
+<meta name="description" content="用需求文档和代码评审场景区分静态测试与动态测试。复习评审角色、走查、技术评审和审查的目的。本章共 36 道中文习题，支持分知识点练习。">
+<link rel="canonical" href="https://ctfl.duoduojuzi.com/chapters/3.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CTFL 练习室">
+<meta property="og:url" content="https://ctfl.duoduojuzi.com/chapters/3.html">
+<meta property="og:title" content="静态测试练习题与解析 | ISTQB CTFL 4.0.1 第 3 章">
+<meta property="og:description" content="用需求文档和代码评审场景区分静态测试与动态测试。复习评审角色、走查、技术评审和审查的目的。本章共 36 道中文习题，支持分知识点练习。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"ISTQB CTFL 第 3 章　静态测试","url":"https://ctfl.duoduojuzi.com/chapters/3.html","description":"用需求文档和代码评审场景区分静态测试与动态测试。复习评审角色、走查、技术评审和审查的目的。","inLanguage":"zh-CN","isAccessibleForFree":true,"learningResourceType":"复习指南与练习题","teaches":["静态测试可检查的工作产品","静态测试的价值","静态测试与动态测试的差异","早期和频繁反馈的好处","评审过程的活动","评审的角色和职责","评审类型","评审的成功因素"],"isPartOf":{"@id":"https://ctfl.duoduojuzi.com/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CTFL 练习室","item":"https://ctfl.duoduojuzi.com/"},{"@type":"ListItem","position":2,"name":"第 3 章　静态测试","item":"https://ctfl.duoduojuzi.com/chapters/3.html"}]}]}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<script>try{if(localStorage.getItem('ctfl-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+</head>
+<body>
+<header><div class="bar wrap">
+ <a class="brand" href="../"><img width="36" height="36" src="../favicon.svg" alt=""><span>CTFL <b>练习室</b></span></a>
+ <a class="nav-btn" href="../#guideIndex">全部章节</a>
+</div></header>
+<main class="wrap guidePage">
+ <nav class="crumbs" aria-label="面包屑"><a href="../">CTFL 练习室</a><span aria-hidden="true">/</span>第 3 章</nav>
+ <p class="guideEyebrow">ISTQB CTFL 4.0.1　·　8 个知识点　·　36 题</p>
+ <h1>静态测试</h1>
+ <p class="guideIntro">用需求文档和代码评审场景区分静态测试与动态测试。复习评审角色、走查、技术评审和审查的目的。</p>
+ <div class="guideStart"><a class="primary" href="../#practice=3">练习第 3 章 →</a><a href="#examples">先看例题 ↓</a></div>
+ <section class="guideNotes"><h2>复习要点</h2>
+  <h3>判断静态测试，看被测对象是否执行</h3>
+  <p>人工阅读需求、评审设计图、用工具检查不可达代码，都可以在不运行被测程序时完成。静态分析工具本身会运行，判断依据仍是被测对象。</p>
+  <h3>谁负责，谁主持，谁记录？</h3>
+  <p>评审组长承担整体组织责任，例如安排人员和时间。主持人帮助会议有效进行，记录员整理发现和决定。题干出现“会议”时，还要看具体动词。</p>
+  <h3>用评审目标区分类型</h3>
+  <p>作者带着其他人逐步阅读工作产品，常见于走查。需要具备相应技术能力的人员达成共识、作出技术决定时，可考虑技术评审。审查的正式程度更高，通常有明确准则和度量。</p>
+ </section>
+ <section id="examples"><h2>原创例题与解析</h2>
+<section class="panel guideExample">
+ <h3>例题 1　静态测试与动态测试的差异</h3>
+ <p class="guideMeta">原创 E 卷 · 第 16 题 · 单选 · FL-3.1.3</p>
+ <p>评审员发现两份文件分别规定退款期限为 7 天和 14 天。程序目前实现 7 天，按第一份文件执行的用例通过。最准确的结论是什么？</p>
+ <ol type="A"><li>通过的动态测试证明第二份文件一定错误</li><li>评审直接发现了文档矛盾，运行通过并未消除它</li><li>只有程序运行失败才能将矛盾登记为异常</li><li>两项检查都属于动态测试，因为都比较了结果</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　B</strong></p>
+  <p>A　不正确。一次通过不能裁决哪个业务规则有效。</p>
+  <p>B　正确。静态测试可直接发现工作产品间的不一致。</p>
+  <p>C　不正确。评审可以在执行前登记异常。</p>
+  <p>D　不正确。评审没有执行被测工作产品。</p>
+  <a href="../#practice=3.1.3">练习这个知识点 →</a>
+ </details>
+</section>
+<section class="panel guideExample">
+ <h3>例题 2　评审类型</h3>
+ <p class="guideMeta">原创 E 卷 · 第 18 题 · 单选 · FL-3.2.4</p>
+ <p>架构组需要对两种缓存失效策略作出技术决策。具备相关技术资质的同事在主持人引导下讨论，首要目标是达成共识。最合适的评审类型是什么？</p>
+ <ol type="A"><li>审查</li><li>走查</li><li>非正式评审</li><li>技术评审</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　D</strong></p>
+  <p>A　不正确。正式审查的首要目标是尽可能多地发现异常。</p>
+  <p>B　不正确。典型走查由作者带领参与者理解工作产品。</p>
+  <p>C　不正确。相较随意征求意见，题目更符合有主持人的专业技术评审。</p>
+  <p>D　正确。由技术人员共同评估方案并作出技术决策。</p>
+  <a href="../#practice=3.2.4">练习这个知识点 →</a>
+ </details>
+</section>
+ </section>
+ <section class="guideTopics">
+  <h2>按知识点练习</h2>
+  <h3>3.1　静态测试基础</h3>
+  <div><a href="../#practice=3.1.1"><small>3.1.1</small> 静态测试可检查的工作产品</a><a href="../#practice=3.1.2"><small>3.1.2</small> 静态测试的价值</a><a href="../#practice=3.1.3"><small>3.1.3</small> 静态测试与动态测试的差异</a></div>
+  <h3>3.2　反馈和评审过程</h3>
+  <div><a href="../#practice=3.2.1"><small>3.2.1</small> 早期和频繁反馈的好处</a><a href="../#practice=3.2.2"><small>3.2.2</small> 评审过程的活动</a><a href="../#practice=3.2.3"><small>3.2.3</small> 评审的角色和职责</a><a href="../#practice=3.2.4"><small>3.2.4</small> 评审类型</a><a href="../#practice=3.2.5"><small>3.2.5</small> 评审的成功因素</a></div>
+ </section>
+ <nav class="chapterNav" aria-label="其他章节"><a href="./1.html">1　测试基础</a><a href="./2.html">2　软件开发生存周期中的测试</a><a href="./4.html">4　测试分析和设计</a><a href="./5.html">5　管理测试活动</a><a href="./6.html">6　测试工具</a></nav>
+</main>
+<footer class="wrap">复习要点与例题依据 <a href="https://www.tsting.cn/download/istqb/fl/foundation-level">CTFL 4.0.1 中文大纲</a>编写，供个人非商业学习。<a href="../">返回在线题库</a></footer>
+</body>
+</html>

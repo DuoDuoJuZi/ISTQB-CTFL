@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>软件开发生存周期中的测试练习题与解析 | ISTQB CTFL 4.0.1 第 2 章</title>
+<meta name="description" content="把测试活动放回软件开发生存周期，区分测试级别与测试类型，比较测试驱动开发、左移、确认测试和回归测试。本章共 52 道中文习题，支持分知识点练习。">
+<link rel="canonical" href="https://ctfl.duoduojuzi.com/chapters/2.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CTFL 练习室">
+<meta property="og:url" content="https://ctfl.duoduojuzi.com/chapters/2.html">
+<meta property="og:title" content="软件开发生存周期中的测试练习题与解析 | ISTQB CTFL 4.0.1 第 2 章">
+<meta property="og:description" content="把测试活动放回软件开发生存周期，区分测试级别与测试类型，比较测试驱动开发、左移、确认测试和回归测试。本章共 52 道中文习题，支持分知识点练习。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"ISTQB CTFL 第 2 章　软件开发生存周期中的测试","url":"https://ctfl.duoduojuzi.com/chapters/2.html","description":"把测试活动放回软件开发生存周期，区分测试级别与测试类型，比较测试驱动开发、左移、确认测试和回归测试。","inLanguage":"zh-CN","isAccessibleForFree":true,"learningResourceType":"复习指南与练习题","teaches":["生存周期对测试的影响","良好测试实践","测试先行的开发方法","DevOps 与测试","左移","回顾与过程改进","测试级别","测试类型","确认测试和回归测试","维护测试及其触发因素"],"isPartOf":{"@id":"https://ctfl.duoduojuzi.com/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CTFL 练习室","item":"https://ctfl.duoduojuzi.com/"},{"@type":"ListItem","position":2,"name":"第 2 章　软件开发生存周期中的测试","item":"https://ctfl.duoduojuzi.com/chapters/2.html"}]}]}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<script>try{if(localStorage.getItem('ctfl-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+</head>
+<body>
+<header><div class="bar wrap">
+ <a class="brand" href="../"><img width="36" height="36" src="../favicon.svg" alt=""><span>CTFL <b>练习室</b></span></a>
+ <a class="nav-btn" href="../#guideIndex">全部章节</a>
+</div></header>
+<main class="wrap guidePage">
+ <nav class="crumbs" aria-label="面包屑"><a href="../">CTFL 练习室</a><span aria-hidden="true">/</span>第 2 章</nav>
+ <p class="guideEyebrow">ISTQB CTFL 4.0.1　·　10 个知识点　·　52 题</p>
+ <h1>软件开发生存周期中的测试</h1>
+ <p class="guideIntro">把测试活动放回软件开发生存周期，区分测试级别与测试类型，比较测试驱动开发、左移、确认测试和回归测试。</p>
+ <div class="guideStart"><a class="primary" href="../#practice=2">练习第 2 章 →</a><a href="#examples">先看例题 ↓</a></div>
+ <section class="guideNotes"><h2>复习要点</h2>
+  <h3>测试级别看对象，测试类型看目的</h3>
+  <p>检查一个计价函数和检查整个下单系统，测试对象的范围不同。检查下单金额是否正确和检查并发下单时的响应速度，关注的质量特性不同。先找出题目是在改变哪个维度。</p>
+  <h3>修复后为什么还要测别处？</h3>
+  <p>原来无法撤销订单，修复后复现原步骤，目的是确认缺陷已修复。若订单和退款共用一段状态判断，还要检查退款是否受到影响，这部分属于回归测试。</p>
+  <h3>左移从哪里开始？</h3>
+  <p>评审需求时就让业务方举出退款期限的反例，可以提早发现歧义。左移让合适的测试活动更早发生，真实环境中的系统级检查仍然有价值。</p>
+ </section>
+ <section id="examples"><h2>原创例题与解析</h2>
+<section class="panel guideExample">
+ <h3>例题 1　测试先行的开发方法</h3>
+ <p class="guideMeta">原创 E 卷 · 第 10 题 · 单选 · FL-2.1.3</p>
+ <p>开发人员先写一个会失败的函数级测试，再写刚好让测试通过的代码，最后在测试保护下重构。哪种实践最贴切？</p>
+ <ol type="A"><li>测试驱动开发（TDD）</li><li>行为驱动开发</li><li>结对编程</li><li>验收测试驱动开发</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　A</strong></p>
+  <p>A　正确。失败测试、最小实现、重构是典型循环。</p>
+  <p>B　不正确。重点是以利益相关方可理解的语言描述行为。</p>
+  <p>C　不正确。它描述两人协作的方式，未规定测试先行。</p>
+  <p>D　不正确。其起点是多方约定的验收实例。</p>
+  <a href="../#practice=2.1.3">练习这个知识点 →</a>
+ </details>
+</section>
+<section class="panel guideExample">
+ <h3>例题 2　确认测试和回归测试</h3>
+ <p class="guideMeta">原创 E 卷 · 第 14 题 · 单选 · FL-2.2.3</p>
+ <p>修复“跨月订单无法撤销”后，先重跑原失败用例，再检查共用日期函数的发票导出。两次检查依次是什么？</p>
+ <ol type="A"><li>确认测试、回归测试</li><li>均为确认测试</li><li>均为回归测试</li><li>回归测试、确认测试</li></ol>
+ <details><summary>查看答案与解析</summary>
+  <p><strong>正确答案　A</strong></p>
+  <p>A　正确。前者核实特定修复，后者检查变更副作用。</p>
+  <p>B　不正确。发票导出此前没有报告待确认的缺陷。</p>
+  <p>C　不正确。原失败用例此次明确用于验证修复。</p>
+  <p>D　不正确。把两个不同的测试目的颠倒了。</p>
+  <a href="../#practice=2.2.3">练习这个知识点 →</a>
+ </details>
+</section>
+ </section>
+ <section class="guideTopics">
+  <h2>按知识点练习</h2>
+  <h3>2.1　软件开发生存周期中的测试</h3>
+  <div><a href="../#practice=2.1.1"><small>2.1.1</small> 生存周期对测试的影响</a><a href="../#practice=2.1.2"><small>2.1.2</small> 良好测试实践</a><a href="../#practice=2.1.3"><small>2.1.3</small> 测试先行的开发方法</a><a href="../#practice=2.1.4"><small>2.1.4</small> DevOps 与测试</a><a href="../#practice=2.1.5"><small>2.1.5</small> 左移</a><a href="../#practice=2.1.6"><small>2.1.6</small> 回顾与过程改进</a></div>
+  <h3>2.2　测试级别和测试类型</h3>
+  <div><a href="../#practice=2.2.1"><small>2.2.1</small> 测试级别</a><a href="../#practice=2.2.2"><small>2.2.2</small> 测试类型</a><a href="../#practice=2.2.3"><small>2.2.3</small> 确认测试和回归测试</a></div>
+  <h3>2.3　维护测试</h3>
+  <div><a href="../#practice=2.3.1"><small>2.3.1</small> 维护测试及其触发因素</a></div>
+ </section>
+ <nav class="chapterNav" aria-label="其他章节"><a href="./1.html">1　测试基础</a><a href="./3.html">3　静态测试</a><a href="./4.html">4　测试分析和设计</a><a href="./5.html">5　管理测试活动</a><a href="./6.html">6　测试工具</a></nav>
+</main>
+<footer class="wrap">复习要点与例题依据 <a href="https://www.tsting.cn/download/istqb/fl/foundation-level">CTFL 4.0.1 中文大纲</a>编写，供个人非商业学习。<a href="../">返回在线题库</a></footer>
+</body>
+</html>

@@ -1,0 +1,60 @@
+/* Static chapter index below the interactive outline. */
+#guideIndex{margin-top:32px;padding-top:27px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.guideIntro,.guideSource{line-height:1.85;color:var(--sub);margin-top:10px}
+#guideIndex .guideIntro{font-size:.93rem}
+.guideList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.guideCard{display:flex;flex-direction:column;gap:6px;padding:19px 20px;position:relative}
+.guideCard:hover,.guideTopics a:hover{border-color:var(--blue)}
+.guideCard:after{content:'→';position:absolute;right:18px;top:12px;font-size:1.2rem}
+.guideCard strong{color:var(--ink);line-height:1.45}
+.guideCard span,.guideSource,.guideMeta,.crumbs{color:var(--muted);font-size:.86rem}
+.guideCard small,.guideEyebrow{font-weight:600;color:var(--blue)}
+.guideSource a,.guidePage p a,.guideExample a,.guideStart a:not(.primary),.guidePage+footer a{text-decoration:underline;text-underline-offset:3px}
+#app:has(.loading){min-height:min(65vh,565px)}
+/* Standalone guides inherit both palettes from the question bank. */
+.guidePage{max-width:810px;line-height:1.85;overflow-wrap:anywhere}
+.crumbs{margin:24px 0 30px;gap:12px}
+.guideEyebrow{font-size:.91rem;margin-bottom:8px}
+.guidePage h1{font-size:clamp(1.6rem,4vw,2.25rem)}
+.guidePage h2{margin:32px 0 16px}
+.guidePage h3{margin:19px 0 6px;line-height:1.65}
+.guidePage p:not([class]),.guidePage li{color:var(--sub)}
+.guidePage details p+p{margin-top:6px}
+.guidePage .guideIntro{font-size:1.05rem}
+.guideStart,.guideTopics div,.chapterNav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.guideStart{margin-top:20px;gap:20px}
+.guideStart a{font-weight:600;font-size:.98rem}
+.guideNotes,.guideTopics,.chapterNav{border-top:1px solid var(--line);margin-top:32px}
+.guideNotes h2,.guideTopics h2{margin-top:24px}
+.guideExample{padding:22px 26px;margin-bottom:16px}
+.guideExample h3{margin:0}
+.guideMeta{margin:4px 0 12px}
+.guideExample ol{padding-left:1.6em;margin:13px 0 16px}
+.guideExample li{margin-block:4px;padding-left:.4em}
+.guideExample li::marker{font-weight:700;color:var(--blue)}
+.guideExample summary{border-top:1px solid var(--line);color:var(--blue);padding-top:14px;font-weight:600;cursor:pointer}
+.guideExample details strong{color:var(--ok)}
+.guideExample details a,.guideExample details p:first-of-type{display:inline-block;margin-top:12px}
+.guideTopics a{padding:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:.93rem}
+.guideTopics small{color:var(--muted);margin-right:4px}
+.chapterNav{gap:10px 22px;padding-top:20px;font-size:.91rem}
+.chapterNav a:hover,.crumbs a:hover{text-decoration:underline}
+@media(max-width:870px){
+ .guideList{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .guideCard{padding:16px}
+}
+@media(max-width:560px){
+ #welcome h1{font-size:clamp(1.24rem,5.6vw,1.58rem)}
+ #welcome p{max-width:60%}
+ #guideIndex h2{font-size:1.08rem}
+ .guideList{grid-template-columns:1fr}
+ .guideCard{padding:13px 16px;gap:3px}
+ .guideExample{padding:16px}
+ .guidePage .guideIntro,.guidePage h3{font-size:1rem}
+ .guideEyebrow{font-size:.8rem}
+ .guidePage .crumbs{margin:18px 0}
+ .guideStart{gap:15px}
+ .guideStart .primary{padding:10px 16px}
+ .guideTopics div{gap:7px}
+ .guideTopics a{padding:8px 10px}
+}
